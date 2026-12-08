@@ -1,0 +1,2487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2efe6">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230e5f4b'/><path d='M8 16.5l5 5L24 9' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<meta name="description" content="Clearpath is a working tax-filing prototype: plain-language questions, real federal math, and a clear answer you can act on.">
+<title>Clearpath — Tax filing, minus the maze</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f2efe6;
+    --paper-2: #faf8f2;
+    --surface: #fffdf9;
+    --ink: #15211c;
+    --ink-2: #3d4a43;
+    --muted: #5c675f;
+    --line: #e0dbce;
+    --line-strong: #cdc6b6;
+    --green: #0e5f4b;
+    --green-2: #0a4a3a;
+    --green-soft: #e2eee7;
+    --gold: #a9761f;
+    --red: #9d3b2c;
+    --red-soft: #f7e7e3;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(21, 33, 28, .05), 0 10px 30px -24px rgba(21, 33, 28, .4);
+    --shadow-md: 0 2px 4px rgba(21, 33, 28, .04), 0 24px 60px -40px rgba(21, 33, 28, .5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-image: radial-gradient(1100px 520px at 78% -12%, #f8f5ec 0%, rgba(248, 245, 236, 0) 68%);
+  }
+  ::selection { background: #cfe2d8; }
+
+  h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2.15rem, 4.2vw, 3rem); line-height: 1.05; text-wrap: balance; }
+  h1:focus { outline: none; }
+  p { margin-top: 0; }
+  a { color: var(--green); }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 10px; left: 10px;
+    z-index: 100;
+    transform: translateY(-160%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: .85rem;
+    text-decoration: none;
+  }
+  .skip-link:focus { transform: none; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 288px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  body[data-stage="entry"] .app,
+  body[data-stage="result"] .app { grid-template-columns: minmax(0, 1fr); }
+  body[data-stage="entry"] .rail,
+  body[data-stage="result"] .rail,
+  body[data-stage="entry"] .mobile-bar,
+  body[data-stage="result"] .mobile-bar { display: none !important; }
+
+  /* ---------- Rail ---------- */
+
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 26px 24px;
+    border-right: 1px solid var(--line);
+    background: rgba(250, 248, 242, .94);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: var(--green);
+    color: #fff;
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .brand-text strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.28rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .brand-text small {
+    display: block;
+    color: var(--muted);
+    font-size: .66rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .steps li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: .88rem;
+    transition: background .2s, color .2s;
+  }
+  .steps li .step-num {
+    width: 24px; height: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: .7rem;
+    font-weight: 650;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li.done { color: var(--ink-2); }
+  .steps li.done .step-num {
+    background: var(--green-soft);
+    border-color: transparent;
+    color: var(--green);
+  }
+  .steps li.active {
+    color: var(--ink);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    font-weight: 620;
+  }
+  .steps li.active .step-num {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .snapshot {
+    margin-top: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .snap-title {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 650;
+  }
+  .snapshot dl { margin: 0; display: grid; gap: 9px; }
+  .snapshot dl > div {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: .8rem;
+  }
+  .snapshot dt { color: var(--muted); }
+  .snapshot dd {
+    margin: 0;
+    font-weight: 650;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail-note {
+    margin: auto 0 0;
+    font-size: .71rem;
+    line-height: 1.55;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+
+  /* ---------- Main / screens ---------- */
+
+  .main {
+    padding: 40px clamp(22px, 4vw, 64px) 96px;
+    min-width: 0;
+  }
+  .screen { display: none; }
+  .screen.active {
+    display: block;
+    animation: screen-in .38s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes screen-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .mobile-bar {
+    display: none;
+    margin: 0 0 26px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-bar .mob-label {
+    display: block;
+    font-size: .72rem;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 9px;
+  }
+  .mobile-track {
+    display: block;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .mobile-track span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width .35s ease;
+  }
+
+  .step-head { max-width: 660px; margin-bottom: 30px; }
+  .eyebrow {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin: 0 0 13px;
+  }
+  .sub {
+    font-size: 1.01rem;
+    line-height: 1.62;
+    color: var(--ink-2);
+    margin: 14px 0 0;
+    max-width: 620px;
+  }
+  .opt {
+    font-family: var(--sans);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 2px 8px;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font: inherit;
+    font-size: .94rem;
+    font-weight: 620;
+    padding: 13px 22px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible {
+    outline: 3px solid rgba(14, 95, 75, .35);
+    outline-offset: 2px;
+  }
+  .btn-primary { background: var(--green); color: #fff; box-shadow: 0 1px 2px rgba(10, 74, 58, .2); }
+  .btn-primary:hover { background: var(--green-2); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-secondary:hover { border-color: #a9a18f; background: #fff; }
+  .btn-lg { padding: 16px 28px; font-size: 1rem; border-radius: 13px; }
+  .btn-small { padding: 9px 14px; font-size: .84rem; border-radius: 10px; }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+
+  .link-btn {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 6px 0;
+    color: var(--green);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 620;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-btn:hover { color: var(--green-2); }
+  .link-btn:focus-visible { outline: 3px solid rgba(14, 95, 75, .35); outline-offset: 2px; border-radius: 4px; }
+
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .icon-btn:hover { background: #f0ece1; color: var(--ink); }
+  .icon-btn:focus-visible { outline: 3px solid rgba(14, 95, 75, .35); outline-offset: 1px; }
+
+  /* ---------- Entry ---------- */
+
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    gap: clamp(36px, 6vw, 92px);
+    align-items: center;
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: min(78vh, 760px);
+  }
+  .entry-copy { max-width: 630px; }
+  .entry h1 {
+    font-size: clamp(3rem, 5.7vw, 4.65rem);
+    line-height: .97;
+    letter-spacing: -0.032em;
+    margin: 0;
+  }
+  .entry h1 em {
+    font-style: italic;
+    color: var(--green);
+  }
+  .lede {
+    font-size: clamp(1.04rem, 1.35vw, 1.18rem);
+    line-height: 1.65;
+    color: var(--ink-2);
+    margin: 26px 0 32px;
+    max-width: 530px;
+    text-wrap: pretty;
+  }
+  .entry-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fine {
+    font-size: .79rem;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 22px 0 0;
+    max-width: 470px;
+  }
+
+  .entry-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 470px;
+  }
+  .phone {
+    width: 248px;
+    background: #0e1f18;
+    border-radius: 44px;
+    padding: 10px;
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(255, 255, 255, .07);
+    transform: rotate(2.2deg);
+  }
+  .phone-screen {
+    background: #f7f3e9;
+    border-radius: 34px;
+    padding: 16px 17px 18px;
+    min-height: 474px;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .56rem;
+    color: var(--muted);
+    padding: 0 4px 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-hole {
+    width: 62px; height: 13px;
+    background: #d9d2c2;
+    border-radius: 8px;
+  }
+  .phone-hello {
+    font-size: .64rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin: auto 0 4px;
+  }
+  .phone-amount {
+    font-family: var(--serif);
+    font-size: 2.7rem;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-label {
+    font-size: .68rem;
+    color: var(--ink-2);
+    margin: 5px 0 26px;
+  }
+  .phone-bars { display: grid; gap: 11px; margin-top: auto; }
+  .phone-bar-row {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: .58rem;
+    color: var(--muted);
+  }
+  .phone-bar-row i {
+    display: block;
+    height: 7px;
+    width: var(--w);
+    border-radius: 99px;
+    background: var(--green);
+  }
+  .phone-bar-row i.alt { background: #b6ad99; }
+  .phone-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    font-size: .6rem;
+    color: var(--ink-2);
+  }
+  .float-card {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: 220px;
+  }
+  .float-card small {
+    display: block;
+    font-size: .6rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .float-card strong { font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .float-a { left: -6px; top: 13%; animation: floaty 6s ease-in-out infinite; }
+  .float-b { right: -2px; bottom: 11%; animation: floaty 7s ease-in-out infinite reverse; }
+  .float-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    display: grid; place-items: center;
+    flex: none;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  /* ---------- Forms ---------- */
+
+  .choices {
+    border: 0;
+    padding: 0;
+    margin: 0 0 26px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .choices.two { grid-template-columns: 1fr 1fr; }
+  .choice { display: block; cursor: pointer; min-width: 0; }
+  .choice input {
+    position: absolute;
+    width: 1px; height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .choice-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 16px 16px 15px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 253, 249, .65);
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .choice:hover .choice-body { border-color: var(--line-strong); background: #fff; }
+  .choice input:checked + .choice-body {
+    border-color: var(--green);
+    background: #f4f9f6;
+    box-shadow: inset 0 0 0 1px var(--green);
+  }
+  .choice input:focus-visible + .choice-body {
+    outline: 3px solid rgba(14, 95, 75, .35);
+    outline-offset: 2px;
+  }
+  .choice-title { font-size: .94rem; font-weight: 640; line-height: 1.25; }
+  .choice-desc { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+  .choice-amount {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: .78rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .field > span,
+  .field > label {
+    font-size: .79rem;
+    font-weight: 620;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .field .hint {
+    font-size: .72rem;
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  .input-wrap { position: relative; display: block; }
+  .input-wrap .prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: .95rem;
+    pointer-events: none;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  input::placeholder { color: #9aa29b; }
+  input:hover { border-color: #b8b1a0; }
+  input:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(14, 95, 75, .15);
+  }
+  input:disabled {
+    background: #f3f0e8;
+    color: #7c857e;
+    cursor: not-allowed;
+  }
+  .field.money input { padding-left: 30px; }
+
+  .form-grid { display: grid; gap: 16px; }
+  .form-grid.two { grid-template-columns: 1fr 1fr; }
+  .form-grid.three { grid-template-columns: repeat(3, 1fr); }
+
+  .field-error {
+    color: var(--red);
+    font-size: .82rem;
+    line-height: 1.45;
+    margin: 14px 0 0;
+  }
+  .field-error::before {
+    content: "⚠ ";
+    font-weight: 700;
+  }
+
+  /* ---------- Job cards ---------- */
+
+  .job-list { display: grid; gap: 14px; margin-bottom: 16px; }
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .job-head h3 {
+    font-family: var(--sans);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    font-weight: 650;
+  }
+  .job-head h3 span {
+    display: inline-grid;
+    place-items: center;
+    width: 20px; height: 20px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: .66rem;
+  }
+  .job-card .form-grid { margin-bottom: 14px; }
+  .job-card .field:last-child { margin-bottom: 0; }
+
+  .empty-state {
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    padding: 22px;
+    background: rgba(255, 253, 249, .5);
+    color: var(--ink-2);
+    font-size: .9rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .empty-state p { margin: 0; }
+  .empty-state .muted { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin: 18px 0 0;
+  }
+
+  /* ---------- Dependents ---------- */
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 34px 0 16px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head h2 {
+    font-family: var(--sans);
+    font-size: 1.02rem;
+    letter-spacing: 0;
+    font-weight: 650;
+  }
+  .section-head p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+    line-height: 1.5;
+    max-width: 540px;
+  }
+  .child-list {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px 12px 11px 11px;
+  }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    display: grid; place-items: center;
+    font-weight: 680;
+    flex: none;
+  }
+  .child-info { min-width: 0; flex: 1; }
+  .child-info strong { display: block; font-size: .92rem; line-height: 1.25; }
+  .child-info span { display: block; font-size: .76rem; color: var(--muted); margin-top: 1px; }
+  .tag {
+    font-size: .68rem;
+    font-weight: 650;
+    padding: 5px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .tag-ctc { background: var(--green-soft); color: var(--green); }
+  .tag-muted { background: #f0ece1; color: var(--muted); }
+  .empty {
+    color: var(--muted);
+    font-size: .85rem;
+    margin: 0 0 12px;
+  }
+
+  .child-form {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 0 0 16px;
+  }
+  .child-form .form-grid { margin-bottom: 14px; }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  /* ---------- Toggle cards ---------- */
+
+  .toggle-list { display: grid; gap: 14px; }
+  .toggle-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toggle-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .toggle-card h2 {
+    font-family: var(--sans);
+    font-size: 1.02rem;
+    letter-spacing: 0;
+    font-weight: 650;
+    margin: 0 0 5px;
+  }
+  .toggle-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .84rem;
+    line-height: 1.5;
+    max-width: 520px;
+  }
+  .switch {
+    appearance: none;
+    flex: none;
+    width: 52px; height: 30px;
+    border-radius: 99px;
+    border: 1px solid var(--line-strong);
+    background: #e8e3d7;
+    padding: 3px;
+    cursor: pointer;
+    display: block;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .switch .knob {
+    display: block;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(21, 33, 28, .25);
+    transition: transform .18s ease;
+  }
+  .switch[aria-checked="true"] { background: var(--green); border-color: var(--green); }
+  .switch[aria-checked="true"] .knob { transform: translateX(22px); }
+  .switch:focus-visible { outline: 3px solid rgba(14, 95, 75, .35); outline-offset: 3px; }
+
+  .toggle-form {
+    display: none;
+    max-width: 340px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .toggle-card.is-on .toggle-form { display: block; }
+  .toggle-card.is-on { border-color: #c8d8cf; }
+
+  /* ---------- Deductions ---------- */
+
+  .itemizer {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .itemizer .form-grid { margin-bottom: 16px; }
+  .compare {
+    font-size: .84rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin: 0;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .compare strong { color: var(--green); font-variant-numeric: tabular-nums; }
+
+  .credit-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .credit-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .credit-head h2 {
+    font-family: var(--sans);
+    font-size: 1.02rem;
+    letter-spacing: 0;
+    font-weight: 650;
+    margin: 0;
+  }
+  .pill {
+    font-size: .76rem;
+    font-weight: 680;
+    color: var(--green);
+    background: var(--green-soft);
+    border-radius: 99px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .credit-card p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.55;
+  }
+  .credit-card p strong { color: var(--ink-2); }
+
+  /* ---------- Actions ---------- */
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .actions .spacer { flex: 1; }
+  .actions .right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- Review ---------- */
+
+  .review { display: grid; gap: 14px; }
+  .review-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .review-head h2 {
+    font-family: var(--sans);
+    font-size: .95rem;
+    letter-spacing: 0;
+    font-weight: 660;
+    margin: 0;
+  }
+  .review-edits { display: flex; gap: 14px; flex-wrap: wrap; }
+  .review-head .link-btn { font-size: .78rem; }
+  .kv { display: grid; gap: 8px; }
+  .kv > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: .86rem;
+    line-height: 1.45;
+  }
+  .kv dt { color: var(--muted); flex: none; }
+  .kv dd { margin: 0; text-align: right; font-weight: 560; }
+  .rv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: .87rem;
+    padding: 6px 0;
+  }
+  .rv-row span:last-child { font-variant-numeric: tabular-nums; }
+  .rv-row.total {
+    border-top: 1px solid var(--line);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-weight: 660;
+  }
+  .rv-subhead {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 650;
+    margin: 16px 0 4px;
+  }
+  .rv-empty { color: var(--muted); font-size: .85rem; margin: 0; }
+  .review-totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .review-totals > div {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .review-totals span {
+    display: block;
+    font-size: .74rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .review-totals strong {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .review-note {
+    font-size: .76rem;
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 2px 0 0;
+    padding: 0 4px;
+  }
+
+  /* ---------- Results ---------- */
+
+  .results {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .sample-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--gold-soft, #f6ecd8);
+    border: 1px solid #e6d4ae;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: .84rem;
+    color: #4f3d1c;
+    margin: 0 0 24px;
+  }
+  .sample-banner .link-btn { color: #6d4f12; }
+  .result-main { max-width: 690px; }
+  .verdict {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin: 6px 0 0;
+  }
+  .amount {
+    font-family: var(--serif);
+    font-size: clamp(3.8rem, 8vw, 5.6rem);
+    line-height: .98;
+    letter-spacing: -0.035em;
+    margin: 10px 0 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-sub {
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.55;
+    margin: 0 0 22px;
+    max-width: 540px;
+  }
+  .meaning {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    font-size: .97rem;
+    margin: 0 0 26px;
+  }
+  .meaning strong { color: var(--ink); }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .result-side { display: grid; gap: 14px; align-content: start; }
+  .summary-card, .note-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .summary-card h2, .note-card h2 {
+    font-family: var(--sans);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    font-weight: 680;
+    margin: 0 0 14px;
+  }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: .84rem;
+    line-height: 1.4;
+  }
+  .sum-row span { color: var(--ink-2); }
+  .sum-row strong { font-variant-numeric: tabular-nums; text-align: right; }
+  .sum-row.weak { color: var(--muted); }
+  .sum-row.divider { border-bottom: 0; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .92rem; }
+  .sum-row.balance strong { font-size: 1.15rem; }
+  .sum-row.balance.positive strong { color: var(--green); }
+  .sum-row.balance.negative strong { color: var(--red); }
+  .sum-row.balance.neutral strong { color: var(--ink-2); }
+  .sum-note {
+    font-size: .74rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 12px 0 0;
+  }
+  .note-card p {
+    margin: 0;
+    font-size: .82rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .note-card p + p { margin-top: 10px; }
+
+  @media (min-width: 900px) {
+    .results {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+      gap: 46px;
+      align-items: start;
+    }
+  }
+
+  /* ---------- Confirm ---------- */
+
+  .confirm {
+    max-width: 570px;
+    margin: 6vh auto 0;
+    text-align: center;
+  }
+  .check {
+    width: 78px; height: 78px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 24px;
+    animation: pop .5s cubic-bezier(.2, .8, .3, 1.25) both;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .confirm h1 { font-size: clamp(2.1rem, 4.4vw, 3rem); }
+  .confirm .sub { margin-left: auto; margin-right: auto; }
+  .receipt {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 6px 22px;
+    margin: 28px 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .receipt > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: .88rem;
+  }
+  .receipt > div:last-child { border-bottom: 0; }
+  .receipt span { color: var(--muted); }
+  .receipt strong { font-variant-numeric: tabular-nums; text-align: right; }
+  .receipt .ok { color: var(--green); }
+  .confirm .actions { justify-content: center; margin-top: 28px; border-top: 0; padding-top: 0; }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 1040px) {
+    .entry { gap: 40px; }
+    .float-a { left: 0; }
+    .float-b { right: 0; }
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .rail { display: none !important; }
+    .main { padding: 24px 22px 80px; }
+    .mobile-bar { display: block; }
+    .entry {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      min-height: 0;
+      padding: 24px 0 10px;
+    }
+    .entry-art { display: none; }
+    .entry-copy { max-width: 620px; }
+    .choices, .choices.two { grid-template-columns: 1fr; }
+    .form-grid.two, .form-grid.three { grid-template-columns: 1fr; }
+    .review-totals { grid-template-columns: 1fr; }
+    .result-side { max-width: 690px; }
+    .section-head { flex-direction: column; gap: 12px; }
+  }
+
+  @media (max-width: 560px) {
+    .main { padding: 20px 16px 72px; }
+    .mobile-bar { margin-bottom: 22px; }
+    .entry { padding-top: 8px; }
+    .entry h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); }
+    .lede { margin: 20px 0 26px; }
+    .entry-actions { align-items: stretch; flex-direction: column; }
+    .entry-actions .btn { width: 100%; }
+    .fine { margin-top: 18px; }
+    .step-head { margin-bottom: 24px; }
+    .job-card, .toggle-card, .review-block, .credit-card, .itemizer { padding: 16px; }
+    .choice-body { padding: 14px; }
+    .actions { margin-top: 30px; }
+    .actions .btn { flex: 1 1 auto; }
+    .result-actions .btn { width: 100%; }
+    .receipt { padding: 6px 16px; }
+    .confirm { margin-top: 3vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  @media print {
+    @page { margin: 18mm; }
+    body { background: #fff; }
+    .rail, .mobile-bar, .entry-art, .result-actions, .sample-banner, .no-print,
+      .skip-link { display: none !important; }
+    .app { display: block; }
+    .main { padding: 0; }
+    .screen { display: none !important; }
+    .screen.active { display: block !important; }
+    .entry-actions { display: none !important; }
+    .results { display: block; max-width: none; }
+    .amount { font-size: 54pt; }
+    .summary-card, .note-card, .receipt { break-inside: avoid; }
+  }
+</style>
+</head>
+<body data-stage="entry">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app">
+  <aside class="rail" id="rail" aria-label="Filing progress">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12.5l4.6 4.6L20 6.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Clearpath</strong>
+        <small>Tax filing</small>
+      </span>
+    </div>
+
+    <ol class="steps" id="stepList">
+      <li data-step="1"><span class="step-num">1</span><span>About you</span></li>
+      <li data-step="2"><span class="step-num">2</span><span>Income</span></li>
+      <li data-step="3"><span class="step-num">3</span><span>Other income</span></li>
+      <li data-step="4"><span class="step-num">4</span><span>Deductions</span></li>
+      <li data-step="5"><span class="step-num">5</span><span>Review</span></li>
+    </ol>
+
+    <div class="snapshot">
+      <p class="snap-title">Your return so far</p>
+      <dl>
+        <div><dt>Filing status</dt><dd id="snapStatus">—</dd></div>
+        <div><dt>Income</dt><dd id="snapIncome">—</dd></div>
+        <div><dt>Deduction</dt><dd id="snapDeduction">—</dd></div>
+      </dl>
+    </div>
+
+    <p class="rail-note">Demo only. Your answers stay in this browser and are never sent anywhere.</p>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="mobile-bar" id="mobileBar" hidden>
+      <span class="mob-label" id="mobileLabel">Step 1 of 5 · About you</span>
+      <span class="mobile-track"><span id="mobileFill"></span></span>
+    </div>
+
+    <!-- ============ Entry ============ -->
+    <section class="screen active" id="screen-entry" data-screen="entry" aria-labelledby="entry-title">
+      <div class="entry">
+        <div class="entry-copy">
+          <p class="eyebrow">Federal filing, made legible</p>
+          <h1 id="entry-title">Your taxes,<br><em>minus the maze.</em></h1>
+          <p class="lede">Answer a few plain questions. We’ll run the math, show you exactly where your refund comes from, and tell you what happens next.</p>
+          <div class="entry-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-act="start">Start my return <span aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn-secondary btn-lg" data-act="sample">See a sample</button>
+          </div>
+          <p class="fine">A working prototype for the 2025 tax year. Nothing you enter is collected, stored, or sent anywhere.</p>
+        </div>
+
+        <div class="entry-art" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="phone-status">
+                <span>9:41</span>
+                <span class="phone-hole"></span>
+              </div>
+              <p class="phone-hello">Your return</p>
+              <p class="phone-amount">$4,187</p>
+              <p class="phone-label">estimated federal refund</p>
+              <div class="phone-bars">
+                <div class="phone-bar-row"><span>Withheld</span><i style="--w:100%"></i></div>
+                <div class="phone-bar-row"><span>Tax</span><i class="alt" style="--w:66%"></i></div>
+              </div>
+              <div class="phone-foot"><span>Your estimate</span><span>→</span></div>
+            </div>
+          </div>
+          <div class="float-card float-a">
+            <span class="float-dot">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><small>Child Tax Credit</small><strong>$2,200</strong></div>
+          </div>
+          <div class="float-card float-b">
+            <div><small>Jobs added</small><strong>2 W‑2s · $84,200</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Step 1: About ============ -->
+    <section class="screen" id="screen-1" data-screen="1" aria-labelledby="step1-title">
+      <div class="step-head">
+        <p class="eyebrow">Step 1 of 5</p>
+        <h1 id="step1-title">Who are you filing for?</h1>
+        <p class="sub">Your filing status picks your tax brackets and standard deduction. Dependents can unlock the Child Tax Credit.</p>
+      </div>
+
+      <fieldset class="choices" style="border:0;padding:0;margin:0 0 26px">
+        <legend class="sr-only">Filing status</legend>
+        <label class="choice">
+          <input type="radio" name="filingStatus" value="single">
+          <span class="choice-body">
+            <span class="choice-title">Single</span>
+            <span class="choice-desc">Filing on your own</span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="filingStatus" value="mfj">
+          <span class="choice-body">
+            <span class="choice-title">Married filing jointly</span>
+            <span class="choice-desc">One return with your spouse</span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="filingStatus" value="mfs">
+          <span class="choice-body">
+            <span class="choice-title">Married filing separately</span>
+            <span class="choice-desc">One return each</span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="filingStatus" value="hoh">
+          <span class="choice-body">
+            <span class="choice-title">Head of household</span>
+            <span class="choice-desc">Single, with a qualifying person</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="dependents">
+        <div class="section-head">
+          <div>
+            <h2>Dependents <span class="opt">optional</span></h2>
+            <p>Add a child or other dependent who qualifies. Each child under 17 earns a $2,200 Child Tax Credit.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" data-act="add-child" id="addChildBtn">+ Add a child</button>
+        </div>
+
+        <ul class="child-list" id="childList"></ul>
+        <p class="empty" id="childEmpty">No dependents added yet.</p>
+
+        <form class="child-form" id="childForm" hidden novalidate>
+          <div class="form-grid two">
+            <label class="field">
+              <span>First name <span class="hint">(optional)</span></span>
+              <input type="text" id="childName" placeholder="Maya" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Age</span>
+              <input type="number" id="childAge" min="0" max="120" step="1" inputmode="numeric" placeholder="9">
+            </label>
+          </div>
+          <p class="field-error" id="childError" role="alert" hidden></p>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-primary btn-small">Add child</button>
+            <button type="button" class="btn btn-ghost btn-small" data-act="cancel-child">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <p class="field-error" id="error-1" role="alert" hidden></p>
+
+      <div class="actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-act="next">Continue <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Step 2: W-2 income ============ -->
+    <section class="screen" id="screen-2" data-screen="2" aria-labelledby="step2-title">
+      <div class="step-head">
+        <p class="eyebrow">Step 2 of 5</p>
+        <h1 id="step2-title">What did you earn at a job?</h1>
+        <p class="sub">Add each W-2. Box 1 is your wages; Box 2 is the federal income tax your employer withheld.</p>
+      </div>
+
+      <div class="job-list" id="jobList" hidden></div>
+      <div class="empty-state" id="jobEmpty" hidden>
+        <p>No W-2 income yet.</p>
+        <p class="muted">You can continue without one, or add it when you’re ready.</p>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" class="btn btn-secondary" data-act="add-job" id="addJobBtn">+ Add a W-2</button>
+        <button type="button" class="link-btn" data-act="clear-jobs" id="clearJobsBtn">No W-2 income</button>
+      </div>
+
+      <p class="field-error" id="error-2" role="alert" hidden></p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" data-act="back">Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-act="next">Continue <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Step 3: Other income ============ -->
+    <section class="screen" id="screen-3" data-screen="3" aria-labelledby="step3-title">
+      <div class="step-head">
+        <p class="eyebrow">Step 3 of 5</p>
+        <h1 id="step3-title">Anything else?</h1>
+        <p class="sub">Interest and self-employment income both count. Skip whatever doesn’t apply.</p>
+      </div>
+
+      <div class="toggle-list">
+        <article class="toggle-card" data-toggle="interest">
+          <div class="toggle-top">
+            <div>
+              <h2>Interest income</h2>
+              <p>1099-INT from a bank, broker, or credit union.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Interest income" data-act="toggle-interest">
+              <span class="knob"></span>
+            </button>
+          </div>
+          <div class="toggle-form">
+            <label class="field money">
+              <span>Amount received</span>
+              <span class="input-wrap">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input type="text" inputmode="decimal" data-money="interest" placeholder="0" disabled>
+              </span>
+            </label>
+          </div>
+        </article>
+
+        <article class="toggle-card" data-toggle="selfEmployment">
+          <div class="toggle-top">
+            <div>
+              <h2>Self-employment income</h2>
+              <p>1099-NEC, freelance, or gig work. We’ll estimate self-employment tax.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Self-employment income" data-act="toggle-self">
+              <span class="knob"></span>
+            </button>
+          </div>
+          <div class="toggle-form">
+            <label class="field money">
+              <span>Net profit</span>
+              <span class="input-wrap">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input type="text" inputmode="decimal" data-money="self" placeholder="0" disabled>
+              </span>
+            </label>
+            <p class="hint" style="font-size:.72rem;color:var(--muted);margin:10px 0 0">Estimated at 15.3% of 92.35% of net profit.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" class="link-btn" data-act="clear-other">None of these</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" data-act="back">Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-act="next">Continue <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Step 4: Deductions ============ -->
+    <section class="screen" id="screen-4" data-screen="4" aria-labelledby="step4-title">
+      <div class="step-head">
+        <p class="eyebrow">Step 4 of 5</p>
+        <h1 id="step4-title">How do you want to deduct?</h1>
+        <p class="sub">Most people take the standard deduction. Itemizing can be better if you have qualifying expenses.</p>
+      </div>
+
+      <fieldset class="choices two" style="border:0;padding:0;margin:0 0 22px">
+        <legend class="sr-only">Deduction method</legend>
+        <label class="choice">
+          <input type="radio" name="deductionMode" value="standard" checked>
+          <span class="choice-body">
+            <span class="choice-title">Standard deduction</span>
+            <span class="choice-desc">The default for most filers</span>
+            <span class="choice-amount" id="stdAmount">$15,000</span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="deductionMode" value="itemized">
+          <span class="choice-body">
+            <span class="choice-title">Itemized deductions</span>
+            <span class="choice-desc">Mortgage interest, taxes, gifts</span>
+            <span class="choice-amount">You choose</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="itemizer" id="itemizer" hidden>
+        <div class="form-grid three">
+          <label class="field">
+            <span>Mortgage interest</span>
+            <span class="input-wrap">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input type="text" inputmode="decimal" data-money="item-mortgage" placeholder="0">
+            </span>
+          </label>
+          <label class="field">
+            <span>State &amp; local taxes</span>
+            <span class="input-wrap">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input type="text" inputmode="decimal" data-money="item-state" placeholder="0">
+            </span>
+            <span class="hint">Federally limited to $10,000</span>
+          </label>
+          <label class="field">
+            <span>Charitable gifts</span>
+            <span class="input-wrap">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input type="text" inputmode="decimal" data-money="item-charity" placeholder="0">
+            </span>
+          </label>
+        </div>
+        <p class="compare" id="compareText"></p>
+      </div>
+
+      <div class="credit-card">
+        <div class="credit-head">
+          <h2>Child Tax Credit</h2>
+          <span class="pill" id="ctcPill">$0</span>
+        </div>
+        <p id="ctcText">Add a child under 17 on step 1 to see this credit.</p>
+        <button type="button" class="link-btn" data-act="edit-children">Add or remove children</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" data-act="back">Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-act="next">Review my return <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Step 5: Review ============ -->
+    <section class="screen" id="screen-5" data-screen="5" aria-labelledby="step5-title">
+      <div class="step-head">
+        <p class="eyebrow">Step 5 of 5</p>
+        <h1 id="step5-title">Review your return</h1>
+        <p class="sub">Check the numbers before we run the estimate.</p>
+      </div>
+
+      <div class="review" id="reviewBody"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" data-act="back">Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-act="results">See my estimate <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Results ============ -->
+    <section class="screen" id="screen-results" data-screen="results" aria-labelledby="result-title">
+      <div class="results">
+        <h1 id="result-title" class="sr-only">Your tax estimate</h1>
+        <div class="result-main">
+          <div class="sample-banner" id="sampleBanner" hidden>
+            <span>You’re viewing a sample return.</span>
+            <button type="button" class="link-btn" data-act="own">Enter your own</button>
+          </div>
+
+          <p class="eyebrow">Your estimate</p>
+          <p class="verdict" id="verdictLabel">Your refund</p>
+          <div class="amount" id="amount">$0</div>
+          <p class="sr-only" id="resultLive" aria-live="polite"></p>
+          <p class="result-sub">Federal estimate for the 2025 tax year, based on the information you entered. State taxes aren’t included.</p>
+          <div class="meaning" id="meaning"></div>
+
+          <div class="result-actions no-print">
+            <button type="button" class="btn btn-primary" data-act="efile">Simulate e-file</button>
+            <button type="button" class="btn btn-secondary" data-act="print">Print / save PDF</button>
+            <button type="button" class="link-btn" data-act="restart">Start over</button>
+          </div>
+          <p class="fine no-print">Simplified estimate using 2025 federal brackets. It ignores credit phaseouts, the refundable portion of the Child Tax Credit, additional credits, and state tax, so it isn’t tax advice or a filed return.</p>
+        </div>
+
+        <aside class="result-side" aria-label="Return summary">
+          <div class="summary-card">
+            <h2>Your return</h2>
+            <div id="resultSummary"></div>
+          </div>
+          <div class="note-card">
+            <h2>How the estimate works</h2>
+            <p>We add your income, subtract your deduction, apply the 2025 federal brackets, then subtract the Child Tax Credit and compare that with federal withholding.</p>
+            <p style="margin-top:10px">Self-employment tax is estimated at 15.3% of 92.35% of net profit, with half deducted above the line.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ Confirm ============ -->
+    <section class="screen" id="screen-confirm" data-screen="confirm" aria-labelledby="confirm-title">
+      <div class="confirm">
+        <div class="check" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Demo complete</p>
+        <h1 id="confirm-title">Your return is ready.</h1>
+        <p class="sub">This prototype accepted the return. Nothing was sent to the IRS, and no money moved.</p>
+
+        <div class="receipt">
+          <div><span>Return ID</span><strong id="returnId">—</strong></div>
+          <div><span>Status</span><strong class="ok">Accepted (simulated)</strong></div>
+          <div><span>Refund / balance</span><strong id="confirmAmount">—</strong></div>
+        </div>
+
+        <div class="actions no-print">
+          <button type="button" class="btn btn-primary" data-act="file-another">File another return</button>
+          <button type="button" class="btn btn-secondary" data-act="print">Print summary</button>
+        </div>
+        <p class="fine no-print" style="margin-left:auto;margin-right:auto">This screen is a demonstration of the finished flow. It does not transmit a return or collect a signature.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var FILING_LABELS = {
+    single: "Single",
+    mfj: "Married filing jointly",
+    mfs: "Married filing separately",
+    hoh: "Head of household"
+  };
+
+  var STANDARD = { single: 15000, mfj: 30000, mfs: 15000, hoh: 22500 };
+
+  var BRACKETS = {
+    single: [[11925, 0.10], [48475, 0.12], [103350, 0.22], [197300, 0.24], [250525, 0.32], [626350, 0.35], [Infinity, 0.37]],
+    mfj: [[23850, 0.10], [96950, 0.12], [206700, 0.22], [394600, 0.24], [501050, 0.32], [751600, 0.35], [Infinity, 0.37]],
+    mfs: [[11925, 0.10], [48475, 0.12], [103350, 0.22], [197300, 0.24], [250525, 0.32], [375800, 0.35], [Infinity, 0.37]],
+    hoh: [[17000, 0.10], [64850, 0.12], [103350, 0.22], [197300, 0.24], [250525, 0.32], [626350, 0.35], [Infinity, 0.37]]
+  };
+
+  var STEP_NAMES = ["About you", "Income", "Other income", "Deductions", "Review"];
+  var STAGE = {
+    "screen-entry": "entry",
+    "screen-1": "form",
+    "screen-2": "form",
+    "screen-3": "form",
+    "screen-4": "form",
+    "screen-5": "form",
+    "screen-results": "result",
+    "screen-confirm": "result"
+  };
+
+  var state = {
+    current: 0,
+    filingStatus: "",
+    children: [],
+    jobs: [],
+    interest: { on: false, value: 0 },
+    selfEmployment: { on: false, value: 0 },
+    deductionMode: "standard",
+    itemized: { mortgage: 0, stateTax: 0, charitable: 0 },
+    sample: false
+  };
+
+  var countRAF = null;
+
+  function uid() {
+    return "id-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value);
+  }
+
+  function parseMoney(value) {
+    if (typeof value === "number") return isFinite(value) ? value : 0;
+    if (value == null) return 0;
+    var cleaned = String(value).replace(/[^0-9.\-]/g, "");
+    if (cleaned === "" || cleaned === "-" || cleaned === ".") return 0;
+    var n = parseFloat(cleaned);
+    return isFinite(n) ? n : 0;
+  }
+
+  function fmtMoney(value, opts) {
+    var options = Object.assign({
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    }, opts || {});
+    try {
+      return new Intl.NumberFormat("en-US", options).format(value);
+    } catch (err) {
+      return "$" + Math.round(value).toLocaleString("en-US");
+    }
+  }
+
+  function fmtPlain(value) {
+    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(value));
+  }
+
+  function moneyValue(value) {
+    var text = String(value == null ? "" : value).trim();
+    if (text === "") return "";
+    var n = parseMoney(text);
+    return n === 0 && !/^-?0(\.0*)?$/.test(text) ? text : fmtPlain(n);
+  }
+
+  function incomeTax(taxable, status) {
+    var brackets = BRACKETS[status] || BRACKETS.single;
+    var tax = 0;
+    var lower = 0;
+    for (var i = 0; i < brackets.length; i++) {
+      var top = brackets[i][0];
+      var rate = brackets[i][1];
+      if (taxable > lower) {
+        tax += (Math.min(taxable, top) - lower) * rate;
+        lower = top;
+      } else {
+        break;
+      }
+    }
+    return Math.round(tax * 100) / 100;
+  }
+
+  function computeReturn(s) {
+    var wages = s.jobs.reduce(function (total, job) { return total + parseMoney(job.wages); }, 0);
+    var withholding = s.jobs.reduce(function (total, job) { return total + parseMoney(job.withholding); }, 0);
+    var interest = s.interest.on ? parseMoney(s.interest.value) : 0;
+    var se = s.selfEmployment.on ? parseMoney(s.selfEmployment.value) : 0;
+
+    var seEarnings = se * 0.9235;
+    var seTax = seEarnings * 0.153;
+    var seDeduction = seTax / 2;
+
+    var totalIncome = wages + interest + se;
+    var agi = totalIncome - seDeduction;
+    var std = STANDARD[s.filingStatus] || 0;
+
+    var itemized = Math.max(0, parseMoney(s.itemized.mortgage))
+      + Math.min(10000, Math.max(0, parseMoney(s.itemized.stateTax)))
+      + Math.max(0, parseMoney(s.itemized.charitable));
+
+    var deduction = s.deductionMode === "itemized" ? Math.max(std, itemized) : std;
+    var taxable = Math.max(0, agi - deduction);
+    var incomeTaxAmount = incomeTax(taxable, s.filingStatus) + seTax;
+    var qualifying = s.children.filter(function (child) {
+      return Number(child.age) >= 0 && Number(child.age) < 17;
+    }).length;
+    var ctc = qualifying * 2200;
+    var totalTax = Math.max(0, Math.round((incomeTaxAmount - ctc) * 100) / 100);
+    var difference = Math.round((withholding - totalTax) * 100) / 100;
+
+    return {
+      wages: wages,
+      withholding: withholding,
+      interest: interest,
+      se: se,
+      seEarnings: seEarnings,
+      seTax: seTax,
+      seDeduction: seDeduction,
+      totalIncome: totalIncome,
+      agi: agi,
+      std: std,
+      itemized: itemized,
+      deduction: deduction,
+      taxable: taxable,
+      taxBeforeCredits: incomeTaxAmount,
+      qualifying: qualifying,
+      ctc: ctc,
+      totalTax: totalTax,
+      difference: difference
+    };
+  }
+
+  function updateProgress() {
+    var n = state.current;
+    $$("#stepList li").forEach(function (li, index) {
+      var step = index + 1;
+      li.classList.toggle("done", step < n);
+      li.classList.toggle("active", step === n);
+    });
+    $("#mobileLabel").textContent = "Step " + n + " of 5 · " + STEP_NAMES[n - 1];
+    $("#mobileFill").style.width = (n / 5 * 100) + "%";
+  }
+
+  function updateSnapshot() {
+    var r = computeReturn(state);
+    $("#snapStatus").textContent = state.filingStatus ? FILING_LABELS[state.filingStatus] : "—";
+    $("#snapIncome").textContent = r.totalIncome ? fmtMoney(r.totalIncome) : "—";
+    if (!state.filingStatus) {
+      $("#snapDeduction").textContent = "—";
+    } else if (state.deductionMode === "itemized") {
+      $("#snapDeduction").textContent = "Itemized · " + fmtMoney(r.deduction);
+    } else {
+      $("#snapDeduction").textContent = "Standard";
+    }
+  }
+
+  function showScreen(id, opts) {
+    opts = opts || {};
+    $$(".screen").forEach(function (screen) {
+      screen.classList.toggle("active", screen.id === id);
+    });
+    document.body.dataset.stage = STAGE[id] || "form";
+
+    var flow = STAGE[id] === "form";
+    $("#rail").hidden = !flow;
+    $("#mobileBar").hidden = !flow;
+
+    if (flow) {
+      updateProgress();
+      updateSnapshot();
+    }
+
+    window.scrollTo(0, 0);
+
+    if (opts.focus !== false) {
+      var heading = document.getElementById(id).querySelector("h1");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function go(step, opts) {
+    if (step >= 1 && step <= 5) {
+      state.current = step;
+      if (step === 1) renderStep1();
+      if (step === 2) renderJobs();
+      if (step === 3) renderToggles();
+      if (step === 4) renderStep4();
+      if (step === 5) renderReview();
+      ["error-1", "error-2", "error-3", "error-4", "error-5"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.hidden = true; el.textContent = ""; }
+      });
+      showScreen("screen-" + step, opts);
+      if (opts && opts.focusEl) {
+        var target = document.querySelector(opts.focusEl);
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function showError(step, message, selector) {
+    var error = document.getElementById("error-" + step);
+    if (error) {
+      error.textContent = message;
+      error.hidden = false;
+    }
+    if (selector) {
+      var target = document.querySelector(selector);
+      if (target) target.focus();
+    }
+  }
+
+  function next() {
+    if (state.current === 1) {
+      if (!state.filingStatus) {
+        showError(1, "Choose a filing status to continue.", 'input[name="filingStatus"]');
+        return;
+      }
+    } else if (state.current === 2) {
+      var hasWages = state.jobs.some(function (job) { return parseMoney(job.wages) > 0; });
+      if (state.jobs.length > 0 && !hasWages) {
+        showError(2, "Add wages for at least one job, or remove the job to continue.", 'input[data-field="wages"]');
+        return;
+      }
+    }
+    clearErrors();
+    go(state.current + 1);
+  }
+
+  function clearErrors() {
+    ["error-1", "error-2", "error-3", "error-4", "error-5"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.hidden = true; el.textContent = ""; }
+    });
+    var childError = document.getElementById("childError");
+    if (childError) { childError.hidden = true; childError.textContent = ""; }
+  }
+
+  function renderStep1() {
+    $$('input[name="filingStatus"]').forEach(function (radio) {
+      radio.checked = radio.value === state.filingStatus;
+    });
+    renderChildren();
+  }
+
+  function renderChildren() {
+    var list = $("#childList");
+    list.innerHTML = state.children.map(function (child) {
+      var age = Number(child.age);
+      var qualifies = age >= 0 && age < 17;
+      var name = child.name && String(child.name).trim() ? String(child.name).trim() : "Child";
+      return (
+        '<li class="child">' +
+          '<span class="avatar" aria-hidden="true">' + escapeHtml(name.charAt(0).toUpperCase()) + '</span>' +
+          '<div class="child-info"><strong>' + escapeHtml(name) + '</strong><span>Age ' + escapeHtml(child.age) + '</span></div>' +
+          '<span class="tag ' + (qualifies ? "tag-ctc" : "tag-muted") + '">' + (qualifies ? "CTC $2,200" : "No CTC") + '</span>' +
+          '<button type="button" class="icon-btn" data-act="remove-child" data-id="' + escapeAttr(child.id) + '" aria-label="Remove ' + escapeAttr(name) + '">×</button>' +
+        '</li>'
+      );
+    }).join("");
+
+    $("#childEmpty").hidden = state.children.length > 0;
+  }
+
+  function showChildForm() {
+    var form = $("#childForm");
+    form.hidden = false;
+    $("#childName").focus();
+  }
+
+  function hideChildForm() {
+    var form = $("#childForm");
+    form.hidden = true;
+    $("#childName").value = "";
+    $("#childAge").value = "";
+    var error = document.getElementById("childError");
+    if (error) { error.hidden = true; error.textContent = ""; }
+  }
+
+  function renderJobs() {
+    var list = $("#jobList");
+    list.innerHTML = state.jobs.map(function (job, index) {
+      return (
+        '<article class="job-card">' +
+          '<div class="job-head">' +
+            '<h3>W-2 <span>' + (index + 1) + '</span></h3>' +
+            (state.jobs.length > 1
+              ? '<button type="button" class="icon-btn" data-act="remove-job" data-index="' + index + '" aria-label="Remove W-2 ' + (index + 1) + '">×</button>'
+              : '') +
+          '</div>' +
+          '<label class="field">' +
+            '<span>Employer</span>' +
+            '<input type="text" data-job="' + index + '" data-field="employer" value="' + escapeAttr(job.employer) + '" placeholder="Acme Corporation" autocomplete="organization">' +
+          '</label>' +
+          '<div class="form-grid two" style="margin-top:14px">' +
+            '<label class="field">' +
+              '<span>Box 1 · Wages</span>' +
+              '<span class="input-wrap"><span class="prefix" aria-hidden="true">$</span>' +
+              '<input type="text" inputmode="decimal" data-job="' + index + '" data-field="wages" value="' + escapeAttr(moneyValue(job.wages)) + '" placeholder="0">' +
+              '</span>' +
+            '</label>' +
+            '<label class="field">' +
+              '<span>Box 2 · Federal withholding</span>' +
+              '<span class="input-wrap"><span class="prefix" aria-hidden="true">$</span>' +
+              '<input type="text" inputmode="decimal" data-job="' + index + '" data-field="withholding" value="' + escapeAttr(moneyValue(job.withholding)) + '" placeholder="0">' +
+              '</span>' +
+            '</label>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    $("#jobList").hidden = state.jobs.length === 0;
+    $("#jobEmpty").hidden = state.jobs.length > 0;
+    $("#clearJobsBtn").hidden = state.jobs.length === 0;
+  }
+
+  function renderToggles() {
+    setToggleUI("interest", state.interest.on);
+    setToggleUI("selfEmployment", state.selfEmployment.on);
+  }
+
+  function setToggleUI(kind, on) {
+    var card = $('.toggle-card[data-toggle="' + kind + '"]');
+    if (!card) return;
+    card.classList.toggle("is-on", on);
+    var toggle = $(".switch", card);
+    if (toggle) toggle.setAttribute("aria-checked", String(on));
+    var input = $("input[data-money]", card);
+    if (input) input.disabled = !on;
+  }
+
+  function toggleIncome(kind) {
+    state[kind].on = !state[kind].on;
+    setToggleUI(kind, state[kind].on);
+    if (state[kind].on) {
+      var card = $('.toggle-card[data-toggle="' + kind + '"]');
+      var input = card ? $("input[data-money]", card) : null;
+      if (input) input.focus();
+    }
+    updateSnapshot();
+  }
+
+  function clearOther() {
+    state.interest.on = false;
+    state.selfEmployment.on = false;
+    state.interest.value = 0;
+    state.selfEmployment.value = 0;
+    $('input[data-money="interest"]').value = "";
+    $('input[data-money="self"]').value = "";
+    renderToggles();
+    updateSnapshot();
+  }
+
+  function renderCompare() {
+    var compare = $("#compareText");
+    if (state.deductionMode !== "itemized") {
+      compare.textContent = "";
+      return;
+    }
+    var r = computeReturn(state);
+    var diff = r.itemized - r.std;
+    if (diff > 0) {
+      compare.innerHTML = "Itemized deductions total <strong>" + fmtMoney(r.itemized) + "</strong> — that’s <strong>" + fmtMoney(diff) + " more</strong> than the standard deduction.";
+    } else if (diff < 0) {
+      compare.innerHTML = "Itemized deductions total <strong>" + fmtMoney(r.itemized) + "</strong> — the standard deduction is still <strong>" + fmtMoney(-diff) + " more</strong>.";
+    } else {
+      compare.innerHTML = "Itemized deductions total <strong>" + fmtMoney(r.itemized) + "</strong> — the same as the standard deduction.";
+    }
+  }
+
+  function renderStep4() {
+    var std = STANDARD[state.filingStatus] || 0;
+    $("#stdAmount").textContent = fmtMoney(std);
+    $("#itemizer").hidden = state.deductionMode !== "itemized";
+
+    var r = computeReturn(state);
+    var kids = state.children.filter(function (child) { return Number(child.age) >= 0 && Number(child.age) < 17; });
+    var ctc = kids.length * 2200;
+    $("#ctcPill").textContent = fmtMoney(ctc);
+
+    if (kids.length) {
+      $("#ctcText").innerHTML = kids.length + " qualifying child" + (kids.length === 1 ? "" : "ren") + " — a <strong>" + fmtMoney(ctc) + "</strong> Child Tax Credit.";
+    } else if (state.children.length) {
+      $("#ctcText").textContent = "None of the dependents added are under 17, so there’s no Child Tax Credit.";
+    } else {
+      $("#ctcText").textContent = "Add a child under 17 on step 1 to see this credit.";
+    }
+
+    renderCompare();
+  }
+
+  function renderReview() {
+    var r = computeReturn(state);
+    var status = state.filingStatus ? FILING_LABELS[state.filingStatus] : "—";
+
+    var dependents = state.children.length
+      ? state.children.map(function (child) {
+          return escapeHtml(child.name && String(child.name).trim() ? child.name : "Child") + ", age " + escapeHtml(child.age);
+        }).join(", ")
+      : "None";
+
+    var jobRows = state.jobs.length
+      ? state.jobs.map(function (job, index) {
+          return '<div class="rv-row"><span>' + escapeHtml(job.employer || ("W-2 " + (index + 1))) + '</span><span>' + fmtMoney(parseMoney(job.wages)) + '</span></div>';
+        }).join("")
+      : '<p class="rv-empty">No W-2 income.</p>';
+
+    var otherRows = [];
+    if (state.interest.on) {
+      otherRows.push('<div class="rv-row"><span>Interest income</span><span>' + fmtMoney(r.interest) + '</span></div>');
+    }
+    if (state.selfEmployment.on) {
+      otherRows.push('<div class="rv-row"><span>Self-employment income</span><span>' + fmtMoney(r.se) + '</span></div>');
+    }
+    if (!otherRows.length) otherRows.push('<p class="rv-empty">No other income.</p>');
+
+    var deductionText = state.deductionMode === "itemized"
+      ? "Itemized · " + fmtMoney(r.deduction)
+      : "Standard · " + fmtMoney(r.deduction);
+
+    var creditText = r.qualifying
+      ? r.qualifying + " child" + (r.qualifying === 1 ? "" : "ren") + " · " + fmtMoney(r.ctc)
+      : (state.children.length ? "No dependents under 17" : "None");
+
+    var seNote = r.se > 0
+      ? '<p class="rv-row" style="color:var(--muted);font-size:.78rem"><span>Includes estimated self-employment tax of ' + fmtMoney(r.seTax) + '</span><span></span></p>'
+      : "";
+
+    $("#reviewBody").innerHTML =
+      '<section class="review-block">' +
+        '<div class="review-head"><h2>About you</h2><button type="button" class="link-btn" data-act="edit" data-step="1">Edit</button></div>' +
+        '<div class="kv">' +
+          '<div><dt>Filing status</dt><dd>' + escapeHtml(status) + '</dd></div>' +
+          '<div><dt>Dependents</dt><dd>' + dependents + '</dd></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="review-block">' +
+        '<div class="review-head"><h2>Income</h2><div class="review-edits">' +
+          '<button type="button" class="link-btn" data-act="edit" data-step="2">W-2s</button>' +
+          '<button type="button" class="link-btn" data-act="edit" data-step="3">Other income</button>' +
+        '</div></div>' +
+        jobRows +
+        '<p class="rv-subhead">Other income</p>' +
+        otherRows.join("") +
+        seNote +
+        '<div class="rv-row total"><span>Total income</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
+      '</section>' +
+      '<section class="review-block">' +
+        '<div class="review-head"><h2>Deductions</h2><button type="button" class="link-btn" data-act="edit" data-step="4">Edit</button></div>' +
+        '<div class="kv"><div><dt>Deduction</dt><dd>' + deductionText + '</dd></div></div>' +
+      '</section>' +
+      '<section class="review-block">' +
+        '<div class="review-head"><h2>Credits</h2><button type="button" class="link-btn" data-act="edit" data-step="1">Edit</button></div>' +
+        '<div class="kv"><div><dt>Child Tax Credit</dt><dd>' + creditText + '</dd></div></div>' +
+      '</section>' +
+      '<section class="review-block">' +
+        '<div class="review-head"><h2>Payments</h2><button type="button" class="link-btn" data-act="edit" data-step="2">Edit</button></div>' +
+        '<div class="kv"><div><dt>Federal income tax withheld</dt><dd>' + fmtMoney(r.withholding) + '</dd></div></div>' +
+      '</section>' +
+      '<div class="review-totals">' +
+        '<div><span>Estimated federal tax</span><strong>' + fmtMoney(r.totalTax) + '</strong></div>' +
+        '<div><span>Federal withheld</span><strong>' + fmtMoney(r.withholding) + '</strong></div>' +
+      '</div>' +
+      '<p class="review-note">This is a simplified federal estimate. It excludes state tax, self-employment nuances, and credit phaseouts.</p>';
+  }
+
+  function countUp(el, target, done) {
+    if (countRAF) cancelAnimationFrame(countRAF);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      el.textContent = fmtMoney(target);
+      if (done) done();
+      return;
+    }
+    var start = null;
+    var duration = 750;
+    function frame(now) {
+      if (start === null) start = now;
+      var progress = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = fmtMoney(Math.round(target * eased));
+      if (progress < 1) {
+        countRAF = requestAnimationFrame(frame);
+      } else if (done) {
+        done();
+      }
+    }
+    countRAF = requestAnimationFrame(frame);
+  }
+
+  function renderResults() {
+    var r = computeReturn(state);
+    var diff = r.difference;
+    var kind = diff > 1 ? "refund" : diff < -1 ? "owe" : "even";
+
+    $("#verdictLabel").textContent = kind === "refund" ? "Your refund" : kind === "owe" ? "You owe" : "You’re even";
+    countUp($("#amount"), kind === "even" ? 0 : Math.abs(diff), function () {
+      var sentence = kind === "refund"
+        ? "Your refund is " + fmtMoney(diff) + "."
+        : kind === "owe"
+          ? "You owe " + fmtMoney(-diff) + "."
+          : "You are square, with a balance of zero.";
+      $("#resultLive").textContent = sentence;
+    });
+
+    var meaning;
+    if (kind === "refund") {
+      meaning = "You had <strong>" + fmtMoney(r.withholding) + "</strong> withheld from your pay. After your deduction and credits, your tax comes to <strong>" + fmtMoney(r.totalTax) + "</strong>, so <strong>" + fmtMoney(diff) + "</strong> comes back to you.";
+    } else if (kind === "owe") {
+      meaning = "Your tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and you’ve had <strong>" + fmtMoney(r.withholding) + "</strong> withheld. You’d owe <strong>" + fmtMoney(-diff) + "</strong> when you file.";
+    } else {
+      meaning = "Your tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and your withholding matches it. You’re square — no refund or balance due.";
+    }
+    $("#meaning").innerHTML = meaning;
+
+    var rows = [
+      ["Total income", fmtMoney(r.totalIncome), false],
+      ["Deduction" + (state.deductionMode === "itemized" ? " (itemized)" : ""), fmtMoney(r.deduction), false],
+      ["Taxable income", fmtMoney(r.taxable), false],
+      ["Tax before credits", fmtMoney(r.taxBeforeCredits), false]
+    ];
+    if (r.ctc > 0) rows.push(["Child Tax Credit", "−" + fmtMoney(r.ctc), false]);
+    rows.push(["Federal tax", fmtMoney(r.totalTax), false]);
+    rows.push(["Federal withheld", fmtMoney(r.withholding), false]);
+    rows.push([
+      kind === "refund" ? "Refund" : kind === "owe" ? "Balance due" : "Balance",
+      fmtMoney(Math.abs(diff)),
+      true
+    ]);
+
+    var balanceClass = kind === "refund" ? "positive" : kind === "owe" ? "negative" : "neutral";
+    var html = rows.map(function (row) {
+      var label = row[0];
+      var amount = row[1];
+      var isBalance = row[2];
+      var classes = "sum-row";
+      if (isBalance) classes += " divider balance " + balanceClass;
+      else if (label === "Tax before credits") classes += " weak";
+      return '<div class="' + classes + '"><span>' + label + '</span><strong>' + amount + '</strong></div>';
+    }).join("");
+
+    if (r.se > 0) {
+      html += '<p class="sum-note">Includes estimated self-employment tax of ' + fmtMoney(r.seTax) + ' on ' + fmtMoney(r.seEarnings) + ' of net earnings.</p>';
+    }
+
+    $("#resultSummary").innerHTML = html;
+    $("#sampleBanner").hidden = !state.sample;
+  }
+
+  function resetAll(opts) {
+    opts = opts || {};
+    state.current = 0;
+    state.filingStatus = "";
+    state.children = [];
+    state.jobs = [];
+    state.interest = { on: false, value: 0 };
+    state.selfEmployment = { on: false, value: 0 };
+    state.deductionMode = "standard";
+    state.itemized = { mortgage: 0, stateTax: 0, charitable: 0 };
+    state.sample = false;
+
+    $$('input[name="filingStatus"]').forEach(function (radio) { radio.checked = false; });
+    $$('input[name="deductionMode"]').forEach(function (radio) { radio.checked = radio.value === "standard"; });
+    $$('input[data-job]').forEach(function (input) { input.value = ""; });
+    $$('input[data-money]').forEach(function (input) { input.value = ""; });
+    $("#childName").value = "";
+    $("#childAge").value = "";
+    hideChildForm();
+
+    renderJobs();
+    renderChildren();
+    renderToggles();
+    renderStep4();
+    updateSnapshot();
+    $("#sampleBanner").hidden = true;
+
+    showScreen("screen-entry");
+    if (opts.thenStep) go(opts.thenStep);
+  }
+
+  function loadSample() {
+    resetAll();
+    state.filingStatus = "single";
+    state.sample = true;
+    state.jobs = [
+      { employer: "Piedmont Software", wages: "62000", withholding: "9000" },
+      { employer: "Riverbend Consulting", wages: "22200", withholding: "3400" }
+    ];
+    state.interest = { on: true, value: 1250 };
+    state.children = [{ id: uid(), name: "Maya", age: 9 }];
+    state.deductionMode = "standard";
+
+    $$('input[name="filingStatus"]').forEach(function (radio) { radio.checked = radio.value === "single"; });
+    $('input[data-money="interest"]').value = "1,250";
+    renderJobs();
+    renderChildren();
+    renderToggles();
+    renderStep4();
+    updateSnapshot();
+    renderResults();
+    showScreen("screen-results");
+  }
+
+  function efile() {
+    var button = $('[data-act="efile"]');
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    var label = button.textContent;
+    button.textContent = "Sending…";
+
+    window.setTimeout(function () {
+      var r = computeReturn(state);
+      var id = "CP-2026-" + Math.floor(100000 + Math.random() * 900000);
+      $("#returnId").textContent = id;
+      var confirmText;
+      if (r.difference > 1) confirmText = "Refund " + fmtMoney(r.difference);
+      else if (r.difference < -1) confirmText = "Balance due " + fmtMoney(-r.difference);
+      else confirmText = "Balance " + fmtMoney(0);
+      $("#confirmAmount").textContent = confirmText;
+      button.disabled = false;
+      button.textContent = label;
+      showScreen("screen-confirm", { focus: false });
+      window.setTimeout(function () {
+        var heading = document.getElementById("confirm-title");
+        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
+      }, 50);
+    }, 750);
+  }
+
+  // ---------- Events ----------
+
+  document.addEventListener("click", function (event) {
+    var trigger = event.target.closest ? event.target.closest("[data-act]") : null;
+    if (!trigger) return;
+    var act = trigger.getAttribute("data-act");
+
+    if (act === "start") {
+      clearErrors();
+      go(1);
+    } else if (act === "sample") {
+      loadSample();
+    } else if (act === "own") {
+      resetAll({ thenStep: 1 });
+    } else if (act === "restart") {
+      resetAll();
+    } else if (act === "file-another") {
+      resetAll({ thenStep: 1 });
+    } else if (act === "add-child") {
+      showChildForm();
+    } else if (act === "cancel-child") {
+      hideChildForm();
+    } else if (act === "remove-child") {
+      var id = trigger.getAttribute("data-id");
+      state.children = state.children.filter(function (child) { return child.id !== id; });
+      renderChildren();
+      updateSnapshot();
+    } else if (act === "add-job") {
+      state.jobs.push({ employer: "", wages: "", withholding: "" });
+      renderJobs();
+      var cards = $$(".job-card");
+      var last = cards[cards.length - 1];
+      if (last) {
+        var first = $("input", last);
+        if (first) first.focus();
+      }
+    } else if (act === "remove-job") {
+      var index = Number(trigger.getAttribute("data-index"));
+      state.jobs.splice(index, 1);
+      renderJobs();
+    } else if (act === "clear-jobs") {
+      state.jobs = [];
+      renderJobs();
+    } else if (act === "toggle-interest") {
+      toggleIncome("interest");
+    } else if (act === "toggle-self") {
+      toggleIncome("selfEmployment");
+    } else if (act === "clear-other") {
+      clearOther();
+    } else if (act === "next") {
+      next();
+    } else if (act === "back") {
+      clearErrors();
+      go(state.current - 1);
+    } else if (act === "edit-children") {
+      go(1, { focusEl: "#addChildBtn" });
+    } else if (act === "edit") {
+      go(Number(trigger.getAttribute("data-step")));
+    } else if (act === "results") {
+      clearErrors();
+      renderReview();
+      renderResults();
+      showScreen("screen-results");
+    } else if (act === "efile") {
+      efile();
+    } else if (act === "print") {
+      window.print();
+    }
+  });
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (form && form.id === "childForm") {
+      event.preventDefault();
+      var name = $("#childName").value.trim();
+      var rawAge = $("#childAge").value.trim();
+      var age = Number(rawAge);
+      var error = document.getElementById("childError");
+
+      if (!rawAge || !Number.isInteger(age) || age < 0 || age > 120) {
+        error.textContent = "Enter a whole number age from 0 to 120.";
+        error.hidden = false;
+        $("#childAge").focus();
+        return;
+      }
+
+      state.children.push({ id: uid(), name: name, age: age });
+      $("#childName").value = "";
+      $("#childAge").value = "";
+      error.hidden = true;
+      error.textContent = "";
+      renderChildren();
+      updateSnapshot();
+      $("#childName").focus();
+    }
+  });
+
+  document.addEventListener("input", function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+
+    if (input.dataset.job !== undefined) {
+      var index = Number(input.dataset.job);
+      if (state.jobs[index]) {
+        state.jobs[index][input.dataset.field] = input.value;
+        updateSnapshot();
+      }
+    } else if (input.dataset.money === "interest") {
+      state.interest.value = parseMoney(input.value);
+      updateSnapshot();
+    } else if (input.dataset.money === "self") {
+      state.selfEmployment.value = parseMoney(input.value);
+      updateSnapshot();
+    } else if (input.dataset.money && input.dataset.money.indexOf("item-") === 0) {
+      var key = input.dataset.money.slice(5);
+      if (key === "state") key = "stateTax";
+      if (key === "charity") key = "charitable";
+      if (key === "mortgage") key = "mortgage";
+      state.itemized[key] = parseMoney(input.value);
+      renderCompare();
+      updateSnapshot();
+    }
+
+    if (input.id === "childAge") {
+      var childError = document.getElementById("childError");
+      if (childError) { childError.hidden = true; childError.textContent = ""; }
+    }
+  });
+
+  document.addEventListener("focusout", function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    var isJobMoney = input.dataset.job !== undefined && input.dataset.field !== "employer";
+    if (isJobMoney && input.value.trim() !== "") {
+      input.value = fmtPlain(parseMoney(input.value));
+    } else if (input.dataset.money && input.dataset.money !== "item-state") {
+      if (input.value.trim() !== "") input.value = fmtPlain(parseMoney(input.value));
+    } else if (input.dataset.money === "item-state" && input.value.trim() !== "") {
+      input.value = fmtPlain(Math.min(10000, parseMoney(input.value)));
+    }
+  });
+
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.name === "filingStatus") {
+      state.filingStatus = target.value;
+      var error = document.getElementById("error-1");
+      if (error) { error.hidden = true; error.textContent = ""; }
+      renderStep4();
+      updateSnapshot();
+    } else if (target.name === "deductionMode") {
+      state.deductionMode = target.value;
+      renderStep4();
+      updateSnapshot();
+    }
+  });
+
+  // ---------- Boot ----------
+  renderJobs();
+  renderChildren();
+  renderToggles();
+  renderStep4();
+  updateSnapshot();
+  showScreen("screen-entry", { focus: false });
+})();
+</script>
+</body>
+</html>
