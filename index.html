@@ -671,6 +671,150 @@
   .job-card .form-grid { margin-bottom: 14px; }
   .job-card .field:last-child { margin-bottom: 0; }
 
+  /* ---------- Full W-2 details ---------- */
+
+  .w2-toggle {
+    appearance: none;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--green);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 640;
+    text-align: left;
+    cursor: pointer;
+  }
+  .w2-toggle:hover { color: var(--green-2); }
+  .w2-toggle:focus-visible { outline: 3px solid rgba(14, 95, 75, .35); outline-offset: 2px; border-radius: 6px; }
+  .w2-toggle span:last-child {
+    display: grid;
+    place-items: center;
+    width: 24px; height: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-size: .9rem;
+    line-height: 1;
+    transition: transform .16s ease;
+  }
+  .w2-toggle[aria-expanded="true"] span:last-child { transform: rotate(45deg); }
+  .w2-toggle-sub { color: var(--muted); font-weight: 500; }
+  .w2-full {
+    margin-top: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .w2-group { margin-bottom: 18px; }
+  .w2-group:last-child { margin-bottom: 0; }
+  .w2-group h4 {
+    font-family: var(--sans);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 680;
+    margin: 0 0 10px;
+  }
+  .w2-group .form-grid { margin-bottom: 12px; }
+  .w2-group .field:last-child { margin-bottom: 0; }
+  .w2-note {
+    font-size: .74rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+  .check-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+  .check-grid label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .82rem;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .check-grid input { width: 16px; height: 16px; accent-color: var(--green); flex: none; }
+
+  /* ---------- Business income ---------- */
+
+  .toggle-card.business-card { margin-bottom: 14px; }
+  .business-form {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .business-form[hidden] { display: none; }
+  .expense-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin: 20px 0 10px;
+  }
+  .expense-head h3 {
+    font-family: var(--sans);
+    font-size: .95rem;
+    letter-spacing: 0;
+    font-weight: 660;
+    margin: 0 0 3px;
+  }
+  .expense-head p {
+    margin: 0;
+    font-size: .78rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .expense-list { display: grid; gap: 10px; }
+  .expense-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px 36px;
+    gap: 10px;
+    align-items: end;
+  }
+  .expense-row .field > span { font-size: .74rem; }
+  .business-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+    padding: 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .business-summary > div { min-width: 0; }
+  .business-summary span {
+    display: block;
+    font-size: .7rem;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+  .business-summary strong {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .business-summary strong.negative { color: var(--red); }
+  .business-hint {
+    font-size: .74rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 10px 0 0;
+  }
+  .business-hint.warn { color: var(--red); }
+
   .empty-state {
     border: 1px dashed var(--line-strong);
     border-radius: 14px;
@@ -1098,6 +1242,11 @@
   .sum-row.balance.positive strong { color: var(--green); }
   .sum-row.balance.negative strong { color: var(--red); }
   .sum-row.balance.neutral strong { color: var(--ink-2); }
+  .sum-row.total {
+    border-top: 1px solid var(--line-strong);
+    margin-top: 4px;
+    padding-top: 10px;
+  }
   .sum-note {
     font-size: .74rem;
     color: var(--muted);
@@ -1212,6 +1361,9 @@
     .result-actions .btn { width: 100%; }
     .receipt { padding: 6px 16px; }
     .confirm { margin-top: 3vh; }
+    .expense-row { grid-template-columns: minmax(0, 1fr) 140px 32px; }
+    .check-grid { grid-template-columns: 1fr; }
+    .business-summary { grid-template-columns: 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1258,7 +1410,7 @@
     <ol class="steps" id="stepList">
       <li data-step="1"><span class="step-num">1</span><span>About you</span></li>
       <li data-step="2"><span class="step-num">2</span><span>Income</span></li>
-      <li data-step="3"><span class="step-num">3</span><span>Other income</span></li>
+      <li data-step="3"><span class="step-num">3</span><span>Business</span></li>
       <li data-step="4"><span class="step-num">4</span><span>Deductions</span></li>
       <li data-step="5"><span class="step-num">5</span><span>Review</span></li>
     </ol>
@@ -1303,7 +1455,7 @@
                 <span class="phone-hole"></span>
               </div>
               <p class="phone-hello">Your return</p>
-              <p class="phone-amount">$4,187</p>
+              <p class="phone-amount">$1,466</p>
               <p class="phone-label">estimated federal refund</p>
               <div class="phone-bars">
                 <div class="phone-bar-row"><span>Withheld</span><i style="--w:100%"></i></div>
@@ -1409,7 +1561,7 @@
       <div class="step-head">
         <p class="eyebrow">Step 2 of 5</p>
         <h1 id="step2-title">What did you earn at a job?</h1>
-        <p class="sub">Add each W-2. Box 1 is your wages; Box 2 is the federal income tax your employer withheld.</p>
+        <p class="sub">Add each W-2. Box 1 is your wages; Box 2 is the federal income tax withheld. Expand a card for the rest of the boxes and state details.</p>
       </div>
 
       <div class="job-list" id="jobList" hidden></div>
@@ -1432,58 +1584,79 @@
       </div>
     </section>
 
-    <!-- ============ Step 3: Other income ============ -->
+    <!-- ============ Step 3: Business & other income ============ -->
     <section class="screen" id="screen-3" data-screen="3" aria-labelledby="step3-title">
       <div class="step-head">
         <p class="eyebrow">Step 3 of 5</p>
-        <h1 id="step3-title">Anything else?</h1>
-        <p class="sub">Interest and self-employment income both count. Skip whatever doesn’t apply.</p>
+        <h1 id="step3-title">Income besides your job?</h1>
+        <p class="sub">If you self-employed, enter your business income and expenses. You can also add interest. Skip whatever doesn’t apply.</p>
       </div>
 
-      <div class="toggle-list">
-        <article class="toggle-card" data-toggle="interest">
-          <div class="toggle-top">
-            <div>
-              <h2>Interest income</h2>
-              <p>1099-INT from a bank, broker, or credit union.</p>
-            </div>
-            <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Interest income" data-act="toggle-interest">
-              <span class="knob"></span>
-            </button>
+      <article class="toggle-card business-card" data-toggle="business">
+        <div class="toggle-top">
+          <div>
+            <h2>Business income <span class="opt">Schedule C</span></h2>
+            <p>Sole proprietor or freelance work. Gross receipts minus expenses gives your net profit; we’ll estimate self-employment tax.</p>
           </div>
-          <div class="toggle-form">
-            <label class="field money">
-              <span>Amount received</span>
-              <span class="input-wrap">
-                <span class="prefix" aria-hidden="true">$</span>
-                <input type="text" inputmode="decimal" data-money="interest" placeholder="0" disabled>
-              </span>
-            </label>
-          </div>
-        </article>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Business income" data-act="toggle-business">
+            <span class="knob"></span>
+          </button>
+        </div>
 
-        <article class="toggle-card" data-toggle="selfEmployment">
-          <div class="toggle-top">
-            <div>
-              <h2>Self-employment income</h2>
-              <p>1099-NEC, freelance, or gig work. We’ll estimate self-employment tax.</p>
-            </div>
-            <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Self-employment income" data-act="toggle-self">
-              <span class="knob"></span>
-            </button>
-          </div>
-          <div class="toggle-form">
-            <label class="field money">
-              <span>Net profit</span>
-              <span class="input-wrap">
-                <span class="prefix" aria-hidden="true">$</span>
-                <input type="text" inputmode="decimal" data-money="self" placeholder="0" disabled>
-              </span>
+        <div class="business-form" hidden>
+          <div class="form-grid three">
+            <label class="field">
+              <span>Gross receipts</span>
+              <span class="input-wrap"><span class="prefix" aria-hidden="true">$</span><input type="text" inputmode="decimal" data-business="gross" placeholder="0"></span>
             </label>
-            <p class="hint" style="font-size:.72rem;color:var(--muted);margin:10px 0 0">Estimated at 15.3% of 92.35% of net profit.</p>
+            <label class="field">
+              <span>Returns &amp; allowances</span>
+              <span class="input-wrap"><span class="prefix" aria-hidden="true">$</span><input type="text" inputmode="decimal" data-business="returns" placeholder="0"></span>
+            </label>
+            <label class="field">
+              <span>Cost of goods sold</span>
+              <span class="input-wrap"><span class="prefix" aria-hidden="true">$</span><input type="text" inputmode="decimal" data-business="cogs" placeholder="0"></span>
+            </label>
           </div>
-        </article>
-      </div>
+
+          <div class="expense-head">
+            <div>
+              <h3>Expenses</h3>
+              <p>Common costs of running the business.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small" data-act="add-expense">+ Add expense</button>
+          </div>
+          <div class="expense-list" id="expenseList"></div>
+
+          <div class="business-summary">
+            <div><span>Net profit / (loss)</span><strong id="businessNet">$0</strong></div>
+            <div><span>Self-employment tax</span><strong id="businessSeTax">$0</strong></div>
+            <div><span>Half SE tax deduction</span><strong id="businessSeDeduction">$0</strong></div>
+          </div>
+          <p class="business-hint" id="businessHint">Net profit feeds your income. Self-employment tax is estimated at 15.3% of 92.35% of net profit; half is deducted above the line.</p>
+        </div>
+      </article>
+
+      <article class="toggle-card" data-toggle="interest">
+        <div class="toggle-top">
+          <div>
+            <h2>Interest income</h2>
+            <p>1099-INT from a bank, broker, or credit union.</p>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Interest income" data-act="toggle-interest">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="toggle-form">
+          <label class="field money">
+            <span>Amount received</span>
+            <span class="input-wrap">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input type="text" inputmode="decimal" data-money="interest" placeholder="0" disabled>
+            </span>
+          </label>
+        </div>
+      </article>
 
       <div class="row-actions">
         <button type="button" class="link-btn" data-act="clear-other">None of these</button>
@@ -1617,7 +1790,7 @@
           </div>
           <div class="note-card">
             <h2>How the estimate works</h2>
-            <p>We add your income, subtract your deduction, apply the 2025 federal brackets, then subtract the Child Tax Credit and compare that with federal withholding.</p>
+            <p>We add W-2 Box 1 wages and business net profit, subtract half the self-employment tax, apply the 2025 federal brackets, subtract the Child Tax Credit, then compare total payments (Box 2, 4, and 6 withholding) with your tax.</p>
             <p style="margin-top:10px">Self-employment tax is estimated at 15.3% of 92.35% of net profit, with half deducted above the line.</p>
           </div>
         </aside>
@@ -1675,7 +1848,7 @@
     hoh: [[17000, 0.10], [64850, 0.12], [103350, 0.22], [197300, 0.24], [250525, 0.32], [626350, 0.35], [Infinity, 0.37]]
   };
 
-  var STEP_NAMES = ["About you", "Income", "Other income", "Deductions", "Review"];
+  var STEP_NAMES = ["About you", "Income", "Business", "Deductions", "Review"];
   var STAGE = {
     "screen-entry": "entry",
     "screen-1": "form",
@@ -1693,7 +1866,7 @@
     children: [],
     jobs: [],
     interest: { on: false, value: 0 },
-    selfEmployment: { on: false, value: 0 },
+    business: { on: false, gross: 0, returns: 0, cogs: 0, expenses: defaultExpenses() },
     deductionMode: "standard",
     itemized: { mortgage: 0, stateTax: 0, charitable: 0 },
     sample: false
@@ -1748,6 +1921,45 @@
     return n === 0 && !/^-?0(\.0*)?$/.test(text) ? text : fmtPlain(n);
   }
 
+  function defaultExpenses() {
+    return [
+      { label: "Advertising", amount: "" },
+      { label: "Contract labor", amount: "" },
+      { label: "Software & subscriptions", amount: "" },
+      { label: "Other", amount: "" }
+    ];
+  }
+
+  function emptyJob() {
+    return {
+      employer: "", box1: "", box2: "", box3: "", box4: "", box5: "", box6: "", box7: "", box8: "", box8a: "", box9: "", box10: "", box11: "",
+      box12: "", box13Statutory: false, box13Retirement: false, box13SickPay: false, box14: "",
+      stateName: "", stateId: "", box16: "", box17: "", box18: "", box19: "", locality: ""
+    };
+  }
+
+  function businessTotals(business) {
+    var b = business || {};
+    var gross = parseMoney(b.gross);
+    var returns = parseMoney(b.returns);
+    var cogs = parseMoney(b.cogs);
+    var expenses = (b.expenses || []).reduce(function (total, expense) {
+      return total + parseMoney(expense && expense.amount);
+    }, 0);
+    var net = gross - returns - cogs - expenses;
+    var seBase = Math.max(0, net);
+    var seTax = seBase * 0.9235 * 0.153;
+    return {
+      gross: gross,
+      returns: returns,
+      cogs: cogs,
+      expenses: expenses,
+      net: net,
+      seTax: seTax,
+      seDeduction: seTax / 2
+    };
+  }
+
   function incomeTax(taxable, status) {
     var brackets = BRACKETS[status] || BRACKETS.single;
     var tax = 0;
@@ -1766,16 +1978,30 @@
   }
 
   function computeReturn(s) {
-    var wages = s.jobs.reduce(function (total, job) { return total + parseMoney(job.wages); }, 0);
-    var withholding = s.jobs.reduce(function (total, job) { return total + parseMoney(job.withholding); }, 0);
-    var interest = s.interest.on ? parseMoney(s.interest.value) : 0;
-    var se = s.selfEmployment.on ? parseMoney(s.selfEmployment.value) : 0;
+    var wages = 0;
+    var federalWithholding = 0;
+    var ssMedWithholding = 0;
+    var stateWithholding = 0;
 
-    var seEarnings = se * 0.9235;
-    var seTax = seEarnings * 0.153;
+    s.jobs.forEach(function (job) {
+      wages += parseMoney(job.box1);
+      federalWithholding += parseMoney(job.box2);
+      ssMedWithholding += parseMoney(job.box4) + parseMoney(job.box6);
+      stateWithholding += parseMoney(job.box17) + parseMoney(job.box19);
+    });
+
+    var interest = s.interest.on ? parseMoney(s.interest.value) : 0;
+    var b = s.business || {};
+    var businessOn = !!b.on;
+    var biz = businessOn
+      ? businessTotals(b)
+      : { gross: 0, returns: 0, cogs: 0, expenses: 0, net: 0, seTax: 0, seDeduction: 0 };
+
+    var seEarnings = Math.max(0, biz.net) * 0.9235;
+    var seTax = biz.net > 0 ? seEarnings * 0.153 : 0;
     var seDeduction = seTax / 2;
 
-    var totalIncome = wages + interest + se;
+    var totalIncome = wages + interest + biz.net;
     var agi = totalIncome - seDeduction;
     var std = STANDARD[s.filingStatus] || 0;
 
@@ -1785,19 +2011,28 @@
 
     var deduction = s.deductionMode === "itemized" ? Math.max(std, itemized) : std;
     var taxable = Math.max(0, agi - deduction);
-    var incomeTaxAmount = incomeTax(taxable, s.filingStatus) + seTax;
+    var taxOnIncome = incomeTax(taxable, s.filingStatus);
+    var taxBeforeCredits = taxOnIncome + seTax;
     var qualifying = s.children.filter(function (child) {
       return Number(child.age) >= 0 && Number(child.age) < 17;
     }).length;
     var ctc = qualifying * 2200;
-    var totalTax = Math.max(0, Math.round((incomeTaxAmount - ctc) * 100) / 100);
-    var difference = Math.round((withholding - totalTax) * 100) / 100;
+    var totalTax = Math.max(0, Math.round((taxBeforeCredits - ctc) * 100) / 100);
+    var difference = Math.round((federalWithholding + ssMedWithholding - totalTax) * 100) / 100;
 
     return {
       wages: wages,
-      withholding: withholding,
+      federalWithholding: federalWithholding,
+      ssMedWithholding: ssMedWithholding,
+      stateWithholding: stateWithholding,
+      totalPayments: federalWithholding + ssMedWithholding,
       interest: interest,
-      se: se,
+      businessGross: biz.gross,
+      businessReturns: biz.returns,
+      businessCOGS: biz.cogs,
+      businessExpenses: biz.expenses,
+      businessNet: biz.net,
+      se: biz.net,
       seEarnings: seEarnings,
       seTax: seTax,
       seDeduction: seDeduction,
@@ -1807,7 +2042,8 @@
       itemized: itemized,
       deduction: deduction,
       taxable: taxable,
-      taxBeforeCredits: incomeTaxAmount,
+      taxOnIncome: taxOnIncome,
+      taxBeforeCredits: taxBeforeCredits,
       qualifying: qualifying,
       ctc: ctc,
       totalTax: totalTax,
@@ -1905,9 +2141,9 @@
         return;
       }
     } else if (state.current === 2) {
-      var hasWages = state.jobs.some(function (job) { return parseMoney(job.wages) > 0; });
+      var hasWages = state.jobs.some(function (job) { return parseMoney(job.box1) > 0; });
       if (state.jobs.length > 0 && !hasWages) {
-        showError(2, "Add wages for at least one job, or remove the job to continue.", 'input[data-field="wages"]');
+        showError(2, "Add Box 1 wages for at least one job, or remove the job to continue.", 'input[data-field="box1"]');
         return;
       }
     }
@@ -1965,6 +2201,14 @@
     if (error) { error.hidden = true; error.textContent = ""; }
   }
 
+  function jobMoneyField(job, index, field, label, placeholder) {
+    return '<label class="field">' +
+      '<span>' + label + '</span>' +
+      '<span class="input-wrap"><span class="prefix" aria-hidden="true">$</span>' +
+      '<input type="text" inputmode="decimal" data-job="' + index + '" data-field="' + field + '" value="' + escapeAttr(moneyValue(job[field])) + '" placeholder="' + (placeholder || "0") + '">' +
+      '</span></label>';
+  }
+
   function renderJobs() {
     var list = $("#jobList");
     list.innerHTML = state.jobs.map(function (job, index) {
@@ -1981,18 +2225,60 @@
             '<input type="text" data-job="' + index + '" data-field="employer" value="' + escapeAttr(job.employer) + '" placeholder="Acme Corporation" autocomplete="organization">' +
           '</label>' +
           '<div class="form-grid two" style="margin-top:14px">' +
-            '<label class="field">' +
-              '<span>Box 1 · Wages</span>' +
-              '<span class="input-wrap"><span class="prefix" aria-hidden="true">$</span>' +
-              '<input type="text" inputmode="decimal" data-job="' + index + '" data-field="wages" value="' + escapeAttr(moneyValue(job.wages)) + '" placeholder="0">' +
-              '</span>' +
-            '</label>' +
-            '<label class="field">' +
-              '<span>Box 2 · Federal withholding</span>' +
-              '<span class="input-wrap"><span class="prefix" aria-hidden="true">$</span>' +
-              '<input type="text" inputmode="decimal" data-job="' + index + '" data-field="withholding" value="' + escapeAttr(moneyValue(job.withholding)) + '" placeholder="0">' +
-              '</span>' +
-            '</label>' +
+            jobMoneyField(job, index, "box1", "Box 1 · Federal wages") +
+            jobMoneyField(job, index, "box2", "Box 2 · Federal income tax withheld") +
+          '</div>' +
+          '<button type="button" class="w2-toggle" data-act="toggle-w2" data-index="' + index + '" aria-expanded="false" aria-controls="w2-full-' + index + '">' +
+            '<span>Full W-2 details <span class="w2-toggle-sub">· boxes 3–20, state</span></span>' +
+            '<span aria-hidden="true">+</span>' +
+          '</button>' +
+          '<div class="w2-full" id="w2-full-' + index + '" hidden>' +
+            '<div class="w2-group">' +
+              '<h4>Wages &amp; withholding</h4>' +
+              '<div class="form-grid three">' +
+                jobMoneyField(job, index, "box3", "Box 3 · Social Security wages") +
+                jobMoneyField(job, index, "box4", "Box 4 · Social Security tax") +
+                jobMoneyField(job, index, "box5", "Box 5 · Medicare wages") +
+                jobMoneyField(job, index, "box6", "Box 6 · Medicare tax") +
+                jobMoneyField(job, index, "box7", "Box 7 · Social Security tips") +
+                jobMoneyField(job, index, "box8", "Box 8 · Allocated tips") +
+                jobMoneyField(job, index, "box8a", "Box 8a · Unallocated tips") +
+                jobMoneyField(job, index, "box9", "Box 9 · Group-term life") +
+                jobMoneyField(job, index, "box10", "Box 10 · Dependent care") +
+                jobMoneyField(job, index, "box11", "Box 11 · Nonqualified plans") +
+              '</div>' +
+              '<p class="w2-note">Boxes 3–11 are mostly reference. Box 4 and Box 6 are added to your federal withholding estimate.</p>' +
+            '</div>' +
+            '<div class="w2-group">' +
+              '<h4>Box 12 · Codes &amp; amounts</h4>' +
+              '<div class="form-grid two">' +
+                '<label class="field"><span>Box 12</span><input type="text" data-job="' + index + '" data-field="box12" value="' + escapeAttr(job.box12) + '" placeholder="D 6000, W 1200"></label>' +
+                '<label class="field"><span>Box 14 · Other</span><input type="text" data-job="' + index + '" data-field="box14" value="' + escapeAttr(job.box14) + '" placeholder="State disability, dues, etc."></label>' +
+              '</div>' +
+              '<p class="w2-note">Box 12 and Box 14 are recorded for reference. This estimate doesn’t apply code-specific rules.</p>' +
+            '</div>' +
+            '<div class="w2-group">' +
+              '<h4>Box 13 · Checkboxes</h4>' +
+              '<div class="check-grid">' +
+                '<label><input type="checkbox" data-job="' + index + '" data-field="box13Statutory"' + (job.box13Statutory ? " checked" : "") + '> Statutory employee</label>' +
+                '<label><input type="checkbox" data-job="' + index + '" data-field="box13Retirement"' + (job.box13Retirement ? " checked" : "") + '> Retirement plan</label>' +
+                '<label><input type="checkbox" data-job="' + index + '" data-field="box13SickPay"' + (job.box13SickPay ? " checked" : "") + '> Third-party sick pay</label>' +
+              '</div>' +
+              '<p class="w2-note">Statutory employee income may belong on Schedule C; this estimate treats it as W-2.</p>' +
+            '</div>' +
+            '<div class="w2-group">' +
+              '<h4>State &amp; local (15–20)</h4>' +
+              '<div class="form-grid three">' +
+                '<label class="field"><span>State name (15/20)</span><input type="text" data-job="' + index + '" data-field="stateName" value="' + escapeAttr(job.stateName) + '" placeholder="Georgia"></label>' +
+                '<label class="field"><span>State ID (15)</span><input type="text" data-job="' + index + '" data-field="stateId" value="' + escapeAttr(job.stateId) + '" placeholder="123456789"></label>' +
+                jobMoneyField(job, index, "box16", "Box 16 · State wages") +
+                jobMoneyField(job, index, "box17", "Box 17 · State income tax") +
+                jobMoneyField(job, index, "box18", "Box 18 · Local wages") +
+                jobMoneyField(job, index, "box19", "Box 19 · Local income tax") +
+                '<label class="field"><span>Box 20 · Locality</span><input type="text" data-job="' + index + '" data-field="locality" value="' + escapeAttr(job.locality) + '" placeholder="Atlanta"></label>' +
+              '</div>' +
+              '<p class="w2-note">State and local withholding is shown for reference; this is a federal estimate and does not include it in your balance.</p>' +
+            '</div>' +
           '</div>' +
         '</article>'
       );
@@ -2005,7 +2291,9 @@
 
   function renderToggles() {
     setToggleUI("interest", state.interest.on);
-    setToggleUI("selfEmployment", state.selfEmployment.on);
+    setBusinessUI(state.business.on, false);
+    renderExpenses();
+    updateBusinessSummary();
   }
 
   function setToggleUI(kind, on) {
@@ -2016,6 +2304,22 @@
     if (toggle) toggle.setAttribute("aria-checked", String(on));
     var input = $("input[data-money]", card);
     if (input) input.disabled = !on;
+  }
+
+  function setBusinessUI(on, shouldFocus) {
+    var card = $('.toggle-card[data-toggle="business"]');
+    if (!card) return;
+    card.classList.toggle("is-on", on);
+    var toggle = $(".switch", card);
+    if (toggle) toggle.setAttribute("aria-checked", String(on));
+    var form = $(".business-form", card);
+    if (form) form.hidden = !on;
+    if (on && shouldFocus) {
+      if (state.business.expenses.length === 0) state.business.expenses = defaultExpenses();
+      var gross = $("input[data-business='gross']", card);
+      if (gross) gross.focus();
+    }
+    updateBusinessSummary();
   }
 
   function toggleIncome(kind) {
@@ -2029,13 +2333,59 @@
     updateSnapshot();
   }
 
+  function toggleBusiness() {
+    state.business.on = !state.business.on;
+    setBusinessUI(state.business.on, true);
+    updateSnapshot();
+  }
+
+  function renderExpenses() {
+    var list = $("#expenseList");
+    if (!list) return;
+    list.innerHTML = state.business.expenses.map(function (expense, index) {
+      return '<div class="expense-row">' +
+        '<label class="field"><span>Expense</span><input type="text" data-expense-index="' + index + '" data-expense-field="label" value="' + escapeAttr(expense.label) + '" placeholder="Advertising"></label>' +
+        '<label class="field"><span>Amount</span><span class="input-wrap"><span class="prefix" aria-hidden="true">$</span><input type="text" inputmode="decimal" data-expense-index="' + index + '" data-expense-field="amount" value="' + escapeAttr(moneyValue(expense.amount)) + '" placeholder="0"></span></label>' +
+        (state.business.expenses.length > 1
+          ? '<button type="button" class="icon-btn" data-act="remove-expense" data-index="' + index + '" aria-label="Remove expense">×</button>'
+          : '') +
+        '</div>';
+    }).join("");
+  }
+
+  function updateBusinessSummary() {
+    var numbers = businessTotals(state.business);
+    var netEl = $("#businessNet");
+    var seEl = $("#businessSeTax");
+    var dedEl = $("#businessSeDeduction");
+    var hint = $("#businessHint");
+    if (netEl) {
+      netEl.textContent = fmtMoney(numbers.net);
+      netEl.classList.toggle("negative", numbers.net < 0);
+    }
+    if (seEl) seEl.textContent = fmtMoney(numbers.seTax);
+    if (dedEl) dedEl.textContent = fmtMoney(numbers.seDeduction);
+    if (hint) {
+      if (numbers.net < 0) {
+        hint.textContent = "Expenses exceed gross receipts. This estimate subtracts the loss from income and calculates no self-employment tax; business losses can be limited.";
+        hint.classList.add("warn");
+      } else {
+        hint.textContent = "Net profit feeds your income. Self-employment tax is estimated at 15.3% of 92.35% of net profit; half is deducted above the line.";
+        hint.classList.remove("warn");
+      }
+    }
+  }
+
   function clearOther() {
     state.interest.on = false;
-    state.selfEmployment.on = false;
+    state.business.on = false;
     state.interest.value = 0;
-    state.selfEmployment.value = 0;
+    state.business.gross = 0;
+    state.business.returns = 0;
+    state.business.cogs = 0;
+    state.business.expenses = defaultExpenses();
     $('input[data-money="interest"]').value = "";
-    $('input[data-money="self"]').value = "";
+    $$('input[data-business]').forEach(function (input) { input.value = ""; });
     renderToggles();
     updateSnapshot();
   }
@@ -2090,18 +2440,24 @@
 
     var jobRows = state.jobs.length
       ? state.jobs.map(function (job, index) {
-          return '<div class="rv-row"><span>' + escapeHtml(job.employer || ("W-2 " + (index + 1))) + '</span><span>' + fmtMoney(parseMoney(job.wages)) + '</span></div>';
+          return '<div class="rv-row"><span>' + escapeHtml(job.employer || ("W-2 " + (index + 1))) + '</span><span>' + fmtMoney(parseMoney(job.box1)) + '</span></div>';
         }).join("")
       : '<p class="rv-empty">No W-2 income.</p>';
 
-    var otherRows = [];
-    if (state.interest.on) {
-      otherRows.push('<div class="rv-row"><span>Interest income</span><span>' + fmtMoney(r.interest) + '</span></div>');
-    }
-    if (state.selfEmployment.on) {
-      otherRows.push('<div class="rv-row"><span>Self-employment income</span><span>' + fmtMoney(r.se) + '</span></div>');
-    }
-    if (!otherRows.length) otherRows.push('<p class="rv-empty">No other income.</p>');
+    var businessBlock = state.business.on
+      ? '<div class="rv-subhead">Business income</div>' +
+        '<div class="rv-row"><span>Gross receipts</span><span>' + fmtMoney(r.businessGross) + '</span></div>' +
+        '<div class="rv-row"><span>Less: returns, COGS &amp; expenses</span><span>' + fmtMoney(r.businessReturns + r.businessCOGS + r.businessExpenses) + '</span></div>' +
+        '<div class="rv-row"><span>Net profit / (loss)</span><span>' + fmtMoney(r.businessNet) + '</span></div>' +
+        (r.seTax > 0
+          ? '<div class="rv-row"><span>Self-employment tax (estimate)</span><span>' + fmtMoney(r.seTax) + '</span></div>' +
+            '<div class="rv-row"><span>Half SE tax deduction</span><span>(' + fmtMoney(r.seDeduction) + ')</span></div>'
+          : '')
+      : '<p class="rv-empty">No business income.</p>';
+
+    var interestRow = state.interest.on
+      ? '<div class="rv-row"><span>Interest income</span><span>' + fmtMoney(r.interest) + '</span></div>'
+      : '<p class="rv-empty">No other income.</p>';
 
     var deductionText = state.deductionMode === "itemized"
       ? "Itemized · " + fmtMoney(r.deduction)
@@ -2110,10 +2466,6 @@
     var creditText = r.qualifying
       ? r.qualifying + " child" + (r.qualifying === 1 ? "" : "ren") + " · " + fmtMoney(r.ctc)
       : (state.children.length ? "No dependents under 17" : "None");
-
-    var seNote = r.se > 0
-      ? '<p class="rv-row" style="color:var(--muted);font-size:.78rem"><span>Includes estimated self-employment tax of ' + fmtMoney(r.seTax) + '</span><span></span></p>'
-      : "";
 
     $("#reviewBody").innerHTML =
       '<section class="review-block">' +
@@ -2126,12 +2478,12 @@
       '<section class="review-block">' +
         '<div class="review-head"><h2>Income</h2><div class="review-edits">' +
           '<button type="button" class="link-btn" data-act="edit" data-step="2">W-2s</button>' +
-          '<button type="button" class="link-btn" data-act="edit" data-step="3">Other income</button>' +
+          '<button type="button" class="link-btn" data-act="edit" data-step="3">Business</button>' +
         '</div></div>' +
         jobRows +
-        '<p class="rv-subhead">Other income</p>' +
-        otherRows.join("") +
-        seNote +
+        (state.jobs.length ? '<div class="rv-row total"><span>Total W-2 wages</span><span>' + fmtMoney(r.wages) + '</span></div>' : '') +
+        businessBlock +
+        interestRow +
         '<div class="rv-row total"><span>Total income</span><span>' + fmtMoney(r.totalIncome) + '</span></div>' +
       '</section>' +
       '<section class="review-block">' +
@@ -2144,37 +2496,44 @@
       '</section>' +
       '<section class="review-block">' +
         '<div class="review-head"><h2>Payments</h2><button type="button" class="link-btn" data-act="edit" data-step="2">Edit</button></div>' +
-        '<div class="kv"><div><dt>Federal income tax withheld</dt><dd>' + fmtMoney(r.withholding) + '</dd></div></div>' +
+        '<div class="kv">' +
+          '<div><dt>Federal income tax withheld (Box 2)</dt><dd>' + fmtMoney(r.federalWithholding) + '</dd></div>' +
+          '<div><dt>Social Security &amp; Medicare withheld (Boxes 4 + 6)</dt><dd>' + fmtMoney(r.ssMedWithholding) + '</dd></div>' +
+          '<div><dt>Total federal payments</dt><dd><strong>' + fmtMoney(r.totalPayments) + '</strong></dd></div>' +
+          (r.stateWithholding > 0
+            ? '<div><dt>State/local withheld (not included)</dt><dd style="color:var(--muted)">' + fmtMoney(r.stateWithholding) + '</dd></div>'
+            : '') +
+        '</div>' +
       '</section>' +
       '<div class="review-totals">' +
         '<div><span>Estimated federal tax</span><strong>' + fmtMoney(r.totalTax) + '</strong></div>' +
-        '<div><span>Federal withheld</span><strong>' + fmtMoney(r.withholding) + '</strong></div>' +
+        '<div><span>Total federal payments</span><strong>' + fmtMoney(r.totalPayments) + '</strong></div>' +
       '</div>' +
-      '<p class="review-note">This is a simplified federal estimate. It excludes state tax, self-employment nuances, and credit phaseouts.</p>';
+      '<p class="review-note">Simplified federal estimate. It includes self-employment tax and the Child Tax Credit but excludes state/local tax, business loss limits, and credit phaseouts.</p>';
   }
 
   function countUp(el, target, done) {
-    if (countRAF) cancelAnimationFrame(countRAF);
+    if (countRAF) clearTimeout(countRAF);
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       el.textContent = fmtMoney(target);
       if (done) done();
       return;
     }
-    var start = null;
-    var duration = 750;
-    function frame(now) {
-      if (start === null) start = now;
-      var progress = Math.min(1, (now - start) / duration);
+    var start = Date.now();
+    var duration = 650;
+    function tick() {
+      var progress = Math.min(1, (Date.now() - start) / duration);
       var eased = 1 - Math.pow(1 - progress, 3);
       el.textContent = fmtMoney(Math.round(target * eased));
       if (progress < 1) {
-        countRAF = requestAnimationFrame(frame);
-      } else if (done) {
-        done();
+        countRAF = setTimeout(tick, 16);
+      } else {
+        el.textContent = fmtMoney(target);
+        if (done) done();
       }
     }
-    countRAF = requestAnimationFrame(frame);
+    tick();
   }
 
   function renderResults() {
@@ -2183,53 +2542,70 @@
     var kind = diff > 1 ? "refund" : diff < -1 ? "owe" : "even";
 
     $("#verdictLabel").textContent = kind === "refund" ? "Your refund" : kind === "owe" ? "You owe" : "You’re even";
-    countUp($("#amount"), kind === "even" ? 0 : Math.abs(diff), function () {
-      var sentence = kind === "refund"
-        ? "Your refund is " + fmtMoney(diff) + "."
-        : kind === "owe"
-          ? "You owe " + fmtMoney(-diff) + "."
-          : "You are square, with a balance of zero.";
-      $("#resultLive").textContent = sentence;
-    });
+    var sentence = kind === "refund"
+      ? "Your refund is " + fmtMoney(diff) + "."
+      : kind === "owe"
+        ? "You owe " + fmtMoney(-diff) + "."
+        : "You are square, with a balance of zero.";
+    $("#resultLive").textContent = sentence;
+    countUp($("#amount"), kind === "even" ? 0 : Math.abs(diff));
+
+    var paymentParts = [];
+    if (r.federalWithholding > 0) paymentParts.push(fmtMoney(r.federalWithholding) + " federal income tax");
+    if (r.ssMedWithholding > 0) paymentParts.push(fmtMoney(r.ssMedWithholding) + " Social Security/Medicare");
+    var paidText = paymentParts.length ? paymentParts.join(" and ") + " withheld" : "no tax withheld";
+
+    var businessText = "";
+    if (r.businessNet !== 0) {
+      var businessLabel = r.businessNet < 0 ? "business net loss" : "business net profit";
+      businessText = " Your " + businessLabel + " of " + fmtMoney(Math.abs(r.businessNet)) +
+        (r.seTax > 0 ? " generated estimated self-employment tax of " + fmtMoney(r.seTax) + "." : ".");
+    }
 
     var meaning;
     if (kind === "refund") {
-      meaning = "You had <strong>" + fmtMoney(r.withholding) + "</strong> withheld from your pay. After your deduction and credits, your tax comes to <strong>" + fmtMoney(r.totalTax) + "</strong>, so <strong>" + fmtMoney(diff) + "</strong> comes back to you.";
+      meaning = "You had <strong>" + paidText + "</strong>. After your deduction and credits, your federal tax is <strong>" + fmtMoney(r.totalTax) + "</strong>, so <strong>" + fmtMoney(diff) + "</strong> comes back to you." + businessText;
     } else if (kind === "owe") {
-      meaning = "Your tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and you’ve had <strong>" + fmtMoney(r.withholding) + "</strong> withheld. You’d owe <strong>" + fmtMoney(-diff) + "</strong> when you file.";
+      meaning = "Your federal tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and you had <strong>" + paidText + "</strong>. You’d owe <strong>" + fmtMoney(-diff) + "</strong> when you file." + businessText;
     } else {
-      meaning = "Your tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and your withholding matches it. You’re square — no refund or balance due.";
+      meaning = "Your federal tax is <strong>" + fmtMoney(r.totalTax) + "</strong> and your payments match it, so you’re square — no refund or balance due." + businessText;
     }
     $("#meaning").innerHTML = meaning;
 
-    var rows = [
-      ["Total income", fmtMoney(r.totalIncome), false],
-      ["Deduction" + (state.deductionMode === "itemized" ? " (itemized)" : ""), fmtMoney(r.deduction), false],
-      ["Taxable income", fmtMoney(r.taxable), false],
-      ["Tax before credits", fmtMoney(r.taxBeforeCredits), false]
-    ];
-    if (r.ctc > 0) rows.push(["Child Tax Credit", "−" + fmtMoney(r.ctc), false]);
-    rows.push(["Federal tax", fmtMoney(r.totalTax), false]);
-    rows.push(["Federal withheld", fmtMoney(r.withholding), false]);
-    rows.push([
-      kind === "refund" ? "Refund" : kind === "owe" ? "Balance due" : "Balance",
-      fmtMoney(Math.abs(diff)),
-      true
-    ]);
-
     var balanceClass = kind === "refund" ? "positive" : kind === "owe" ? "negative" : "neutral";
-    var html = rows.map(function (row) {
-      var label = row[0];
-      var amount = row[1];
-      var isBalance = row[2];
-      var classes = "sum-row";
-      if (isBalance) classes += " divider balance " + balanceClass;
-      else if (label === "Tax before credits") classes += " weak";
-      return '<div class="' + classes + '"><span>' + label + '</span><strong>' + amount + '</strong></div>';
-    }).join("");
+    var rows = [];
+    function group(label) {
+      rows.push('<div class="sum-group">' + label + '</div>');
+    }
+    function row(label, amount, extra) {
+      rows.push('<div class="sum-row' + (extra ? " " + extra : "") + '"><span>' + label + '</span><strong>' + amount + '</strong></div>');
+    }
 
-    if (r.se > 0) {
-      html += '<p class="sum-note">Includes estimated self-employment tax of ' + fmtMoney(r.seTax) + ' on ' + fmtMoney(r.seEarnings) + ' of net earnings.</p>';
+    group("Income");
+    if (r.wages > 0) row("W-2 wages (Box 1)", fmtMoney(r.wages));
+    if (state.business.on && r.businessNet !== 0) row("Business net profit / (loss)", fmtMoney(r.businessNet));
+    if (r.interest > 0) row("Interest income", fmtMoney(r.interest));
+    row("Total income", fmtMoney(r.totalIncome), "total");
+
+    group("Tax");
+    row("Deduction" + (state.deductionMode === "itemized" ? " (itemized)" : ""), fmtMoney(r.deduction));
+    row("Taxable income", fmtMoney(r.taxable));
+    row("Income tax", fmtMoney(r.taxOnIncome));
+    if (r.seTax > 0) row("Self-employment tax", fmtMoney(r.seTax));
+    row("Tax before credits", fmtMoney(r.taxBeforeCredits), "weak");
+    if (r.ctc > 0) row("Child Tax Credit", "−" + fmtMoney(r.ctc));
+    row("Federal tax", fmtMoney(r.totalTax), "total");
+
+    group("Payments");
+    if (r.federalWithholding > 0) row("Federal income tax withheld (Box 2)", fmtMoney(r.federalWithholding));
+    if (r.ssMedWithholding > 0) row("Social Security &amp; Medicare withheld (Boxes 4 + 6)", fmtMoney(r.ssMedWithholding));
+    if (r.stateWithholding > 0) row("State/local withheld (not included)", fmtMoney(r.stateWithholding), "weak");
+    row("Total payments", fmtMoney(r.totalPayments), "total");
+    row(kind === "refund" ? "Refund" : kind === "owe" ? "Balance due" : "Balance", fmtMoney(Math.abs(diff)), "divider balance " + balanceClass);
+
+    var html = rows.join("");
+    if (r.seTax > 0) {
+      html += '<p class="sum-note">Self-employment tax is estimated at 15.3% of 92.35% of ' + fmtMoney(r.seEarnings) + ' of net earnings.</p>';
     }
 
     $("#resultSummary").innerHTML = html;
@@ -2243,7 +2619,7 @@
     state.children = [];
     state.jobs = [];
     state.interest = { on: false, value: 0 };
-    state.selfEmployment = { on: false, value: 0 };
+    state.business = { on: false, gross: 0, returns: 0, cogs: 0, expenses: defaultExpenses() };
     state.deductionMode = "standard";
     state.itemized = { mortgage: 0, stateTax: 0, charitable: 0 };
     state.sample = false;
@@ -2251,6 +2627,7 @@
     $$('input[name="filingStatus"]').forEach(function (radio) { radio.checked = false; });
     $$('input[name="deductionMode"]').forEach(function (radio) { radio.checked = radio.value === "standard"; });
     $$('input[data-job]').forEach(function (input) { input.value = ""; });
+    $$('input[data-business]').forEach(function (input) { input.value = ""; });
     $$('input[data-money]').forEach(function (input) { input.value = ""; });
     $("#childName").value = "";
     $("#childAge").value = "";
@@ -2271,16 +2648,41 @@
     resetAll();
     state.filingStatus = "single";
     state.sample = true;
-    state.jobs = [
-      { employer: "Piedmont Software", wages: "62000", withholding: "9000" },
-      { employer: "Riverbend Consulting", wages: "22200", withholding: "3400" }
-    ];
+
+    var job1 = emptyJob();
+    job1.employer = "Piedmont Software";
+    job1.box1 = "62000"; job1.box2 = "9000"; job1.box3 = "62000"; job1.box4 = "3844";
+    job1.box5 = "62000"; job1.box6 = "899"; job1.box12 = "D 6000"; job1.box13Retirement = true;
+    job1.stateName = "Georgia"; job1.stateId = "123456789"; job1.box16 = "62000"; job1.box17 = "1860"; job1.locality = "Atlanta";
+
+    var job2 = emptyJob();
+    job2.employer = "Riverbend Consulting";
+    job2.box1 = "22200"; job2.box2 = "3400"; job2.box3 = "22200"; job2.box4 = "1376";
+    job2.box5 = "22200"; job2.box6 = "322"; job2.stateName = "Georgia"; job2.stateId = "123456789";
+    job2.box16 = "22200"; job2.box17 = "666"; job2.locality = "Atlanta";
+
+    state.jobs = [job1, job2];
     state.interest = { on: true, value: 1250 };
+    state.business = {
+      on: true,
+      gross: 42000,
+      returns: 0,
+      cogs: 3000,
+      expenses: [
+        { label: "Advertising", amount: 1200 },
+        { label: "Contract labor", amount: 8000 },
+        { label: "Software & subscriptions", amount: 2400 },
+        { label: "Other", amount: 900 }
+      ]
+    };
     state.children = [{ id: uid(), name: "Maya", age: 9 }];
     state.deductionMode = "standard";
 
     $$('input[name="filingStatus"]').forEach(function (radio) { radio.checked = radio.value === "single"; });
     $('input[data-money="interest"]').value = "1,250";
+    $('input[data-business="gross"]').value = "42,000";
+    $('input[data-business="returns"]').value = "0";
+    $('input[data-business="cogs"]').value = "3,000";
     renderJobs();
     renderChildren();
     renderToggles();
@@ -2344,7 +2746,7 @@
       renderChildren();
       updateSnapshot();
     } else if (act === "add-job") {
-      state.jobs.push({ employer: "", wages: "", withholding: "" });
+      state.jobs.push(emptyJob());
       renderJobs();
       var cards = $$(".job-card");
       var last = cards[cards.length - 1];
@@ -2359,10 +2761,34 @@
     } else if (act === "clear-jobs") {
       state.jobs = [];
       renderJobs();
+    } else if (act === "toggle-w2") {
+      var index = Number(trigger.getAttribute("data-index"));
+      var panel = document.getElementById("w2-full-" + index);
+      if (panel) {
+        var expanded = trigger.getAttribute("aria-expanded") === "true";
+        trigger.setAttribute("aria-expanded", String(!expanded));
+        panel.hidden = expanded;
+      }
     } else if (act === "toggle-interest") {
       toggleIncome("interest");
-    } else if (act === "toggle-self") {
-      toggleIncome("selfEmployment");
+    } else if (act === "toggle-business") {
+      toggleBusiness();
+    } else if (act === "add-expense") {
+      state.business.expenses.push({ label: "", amount: "" });
+      renderExpenses();
+      var rows = $$("#expenseList .expense-row");
+      var lastRow = rows[rows.length - 1];
+      if (lastRow) {
+        var lastInput = $("input[data-expense-field='label']", lastRow);
+        if (lastInput) lastInput.focus();
+      }
+      updateBusinessSummary();
+    } else if (act === "remove-expense") {
+      var expenseIndex = Number(trigger.getAttribute("data-index"));
+      state.business.expenses.splice(expenseIndex, 1);
+      renderExpenses();
+      updateBusinessSummary();
+      updateSnapshot();
     } else if (act === "clear-other") {
       clearOther();
     } else if (act === "next") {
@@ -2420,14 +2846,24 @@
     if (input.dataset.job !== undefined) {
       var index = Number(input.dataset.job);
       if (state.jobs[index]) {
-        state.jobs[index][input.dataset.field] = input.value;
+        state.jobs[index][input.dataset.field] = input.type === "checkbox" ? input.checked : input.value;
+        updateSnapshot();
+      }
+    } else if (input.dataset.business) {
+      state.business[input.dataset.business] = parseMoney(input.value);
+      updateBusinessSummary();
+      updateSnapshot();
+    } else if (input.dataset.expenseIndex !== undefined) {
+      var expenseIndex = Number(input.dataset.expenseIndex);
+      if (state.business.expenses[expenseIndex]) {
+        state.business.expenses[expenseIndex][input.dataset.expenseField] = input.dataset.expenseField === "amount"
+          ? parseMoney(input.value)
+          : input.value;
+        updateBusinessSummary();
         updateSnapshot();
       }
     } else if (input.dataset.money === "interest") {
       state.interest.value = parseMoney(input.value);
-      updateSnapshot();
-    } else if (input.dataset.money === "self") {
-      state.selfEmployment.value = parseMoney(input.value);
       updateSnapshot();
     } else if (input.dataset.money && input.dataset.money.indexOf("item-") === 0) {
       var key = input.dataset.money.slice(5);
@@ -2448,8 +2884,13 @@
   document.addEventListener("focusout", function (event) {
     var input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
-    var isJobMoney = input.dataset.job !== undefined && input.dataset.field !== "employer";
+    var jobMoneyFields = ["box1", "box2", "box3", "box4", "box5", "box6", "box7", "box8", "box8a", "box9", "box10", "box11", "box16", "box17", "box18", "box19"];
+    var isJobMoney = input.dataset.job !== undefined && jobMoneyFields.indexOf(input.dataset.field) !== -1;
     if (isJobMoney && input.value.trim() !== "") {
+      input.value = fmtPlain(parseMoney(input.value));
+    } else if (input.dataset.business) {
+      if (input.value.trim() !== "") input.value = fmtPlain(parseMoney(input.value));
+    } else if (input.dataset.expenseField === "amount" && input.value.trim() !== "") {
       input.value = fmtPlain(parseMoney(input.value));
     } else if (input.dataset.money && input.dataset.money !== "item-state") {
       if (input.value.trim() !== "") input.value = fmtPlain(parseMoney(input.value));
